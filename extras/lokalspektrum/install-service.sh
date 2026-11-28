@@ -33,7 +33,7 @@ grep -Eq '^[[:blank:]]*QO100_RTL_GAIN=' "$config_tmp" || printf 'QO100_RTL_GAIN=
 chmod 0644 "$config_tmp"
 
 install -d -m 0755 "$target"
-install -m 0644 "$source_dir/qo100_spectrum.py" "$source_dir/rtl_spectrum.py" "$source_dir/index.html" "$target/"
+install -m 0644 "$source_dir/qo100_spectrum.py" "$source_dir/rtl_spectrum.py" "$source_dir/beacon_calibration.py" "$source_dir/index.html" "$target/"
 install -m 0644 "$source_dir/$service" "/etc/systemd/system/$service"
 mv "$config_tmp" "$config"
 

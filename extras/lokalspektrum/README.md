@@ -25,8 +25,6 @@ systemctl status qo100-lokalspektrum --no-pager
 journalctl -u qo100-lokalspektrum -n 30 --no-pager
 ```
 
-Die Darstellung in Browser und App vergrößert die Auslenkung um bis zu 40 Prozent. Sehr starke Ausschläge werden im oberen Teil der Skala sanft zusammengedrückt, damit der sichtbare Bereich stabil bleibt. Die dB-Markierungen im linearen Bereich der Browserkurve und die Symbolratenschätzung beziehen sich auf die gemessenen Pegel.
-
 Der Browser meldet die tatsächliche Zeit eines Vollscans. Unter `/api/status` stehen außerdem Quelle, Gain und Verbindungsstatus. Wenn der Dienst den Stick nicht öffnen kann, prüfen, ob ein anderer SDR-Prozess ihn noch verwendet und ob der Stick am Pi erkannt wird.
 
 ## Messung und Schnittstellen
@@ -35,3 +33,12 @@ Der Stick bleibt geöffnet und misst 16 überlappende Teilbänder. Der Dienst ko
 
 - `/api/spectrum` liefert 922 Pegelwerte und geschätzte Symbolraten für Longmynd Mobil.
 - `ws://PI-IP:8096/wb/fft` liefert 922 Little-Endian-UInt16-Werte pro Frame. Es unterstützt unter anderem das Subprotokoll `fft_m0dtslivetune`. Für OpenTuner ist eine konfigurierbare Spektrum-URL in der jeweiligen Version erforderlich.
+
+
+### Automatischer Frequenzabgleich
+
+Der Dienst verwendet die DATV-Bake bei 10.491,500 MHz als Referenz. Die Statuszeile
+zeigt den Zustand und die Korrektur der Anzeige in kHz. Der Dienst übernimmt einen
+Wert erst nach fünf konsistenten Vollscans und hält ihn bei fehlender Bake bis zur
+nächsten gültigen Messung. Der Suchbereich für die Bakenmitte beträgt ±450 kHz
+zur nominellen Zwischenfrequenz bei 9.750 MHz LNB-Oszillatorfrequenz.

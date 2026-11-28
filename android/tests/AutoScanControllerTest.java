@@ -55,6 +55,14 @@ public class AutoScanControllerTest {
         s=new AutoScanController();settled(s,100,A,C,B,A,C);check(s.advance(100).isEmpty(),"no alternative preserves current pair");
         AutoScanController copy=new AutoScanController(s);check(copy.receivers[0].frequency==A.frequency&&copy.signals.size()==3,"mode change retains fresh spectrum and receivers");
         check(copy.advance(4000).isEmpty(),"stale alternatives never retune");
+        s=new AutoScanController();
+        settled(s,0,A,B,B,C);
+        check(s.next(0)!=null,"new station replaces beacon despite locked station missing from FFT");
+        settled(s,1,A,C,B,C);
+        settled(s,12000,A,C,B,C);
+        check(s.next(12000)==null,"missing FFT peak does not replace a locked station");
+        s.receiverUnavailable(0);
+        check(s.next(12001)==null&&s.status.contains("Empfänger"),"offline receiver blocks retuning");
         System.out.println("AutoScanControllerTest OK");
     }
 }

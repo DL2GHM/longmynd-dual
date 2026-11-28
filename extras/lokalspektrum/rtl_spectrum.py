@@ -13,7 +13,8 @@ FFT_SIZE = 512
 DISCARD_SAMPLES = 16_384
 CAPTURE_SAMPLES = 65_536
 IF_HZ = np.linspace(740_500_000, 749_500_000, 922)
-# The first displayed frequency is still covered by two tiles without the lower outer tile.
+# Keep extra bins at both ends for calibration and corrected display.
+SCAN_IF_HZ = IF_HZ[0] + np.arange(-65, len(IF_HZ) + 65) * (IF_HZ[1] - IF_HZ[0])
 CENTERS_HZ = [739_000_000 + round(index * 2_000_000 / 3) for index in range(2, 18)]
 FFT_OFFSETS = np.fft.fftshift(np.fft.fftfreq(FFT_SIZE, 1 / SAMPLE_RATE))
 WINDOW = np.hanning(FFT_SIZE).astype(np.float32)
@@ -92,10 +93,11 @@ class Monitor:
         self.gain_db = gain_db
         self.stop = threading.Event()
         self.snapshot = {"message": "Starte RTL-SDR …"}
+        self.calibration_sample = None
         self.tiles = []
-        self.weight_sum = np.zeros_like(IF_HZ)
+        self.weight_sum = np.zeros_like(SCAN_IF_HZ)
         for center in CENTERS_HZ:
-            offset = IF_HZ - center
+            offset = SCAN_IF_HZ - center
             from_center = abs(offset)
             from_edge = 1_000_000 - from_center
             weight = np.clip((from_edge - 80_000) / 210_000, 0, 1)
@@ -122,6 +124,7 @@ class Monitor:
             self.stop.wait(2)
 
     def scan(self, stick):
+        self.calibration_sample = None
         levels = [np.zeros(len(tile[1])) for tile in self.tiles]
         frame = 0
         round_ms = None
@@ -141,7 +144,7 @@ class Monitor:
                     continue
 
                 # Combine the most recent measurement from each tile in linear power.
-                merged = np.zeros_like(IF_HZ)
+                merged = np.zeros_like(SCAN_IF_HZ)
                 for (tile_mask, _, _), level in zip(self.tiles, levels):
                     merged[tile_mask] += level
                 db = 10 * np.log10(np.maximum(merged / self.weight_sum, 1e-15))
@@ -154,6 +157,8 @@ class Monitor:
                     "gain_db": stick.gain_db,
                     "levels": np.round(db - floor, 2).tolist(),
                 }
+                if index == len(CENTERS_HZ) - 1:
+                    self.calibration_sample = self.snapshot
 
 
 

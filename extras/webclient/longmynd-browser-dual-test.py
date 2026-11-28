@@ -36,12 +36,12 @@ HLS_LICENSE = 'Copyright (c) 2017 Dailymotion (http://www.dailymotion.com)\n\nLi
 
 SOCKET_GZ = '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'
 SOCKET_LICENSE = 'The MIT License (MIT)\n\nCopyright (c) 2014-present Guillermo Rauch and Socket.IO contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in\nall copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN\nTHE SOFTWARE.'
-SPECTRUM_JS = "(() => {\n  'use strict';\n  const panel=document.getElementById('spectrumPanel'),canvas=document.getElementById('spectrum'),button=document.getElementById('toggleSpectrum');\n  const sourceSelect=document.getElementById('spectrumSource');\n  const ctx=canvas.getContext('2d');\n  const colors=['#79e597','#ffc669'];\n  let data=null,low=10490500,span=9000,labels=[],alive=true,hover=null;\n  const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch(_){return fallback;}};\n  const store=(key,value)=>{try{localStorage.setItem(key,value);}catch(_){}};\n  let source=read('longmyndSpectrumSource','batc')==='rtl'?'rtl':'batc';\n  let sourceRevision=0,request=null,refreshTimer=null;\n  sourceSelect.value=source;\n  const visible=read('longmyndSpectrum','on')!=='off';panel.hidden=!visible;button.setAttribute('aria-pressed',String(visible));\n  button.onclick=()=>{panel.hidden=!panel.hidden;button.setAttribute('aria-pressed',String(!panel.hidden));store('longmyndSpectrum',panel.hidden?'off':'on');if(!panel.hidden)draw();};\n  const frequency=(index,count)=>data.start_khz+(index+1)*data.span_khz/count;\n  const index=(f,count)=>Math.max(0,Math.min(count-1,Math.round((f-data.start_khz)*count/data.span_khz-1)));\n  const quantile=(values,fraction)=>values[Math.floor((values.length-1)*fraction)]||0;\n  function crossing(values,peak,limit,direction,level){\n    let inner=peak;\n    while(inner!==limit){const outer=inner+direction;if(values[outer]<=level){const d=values[inner]-values[outer];return d>0?outer+(inner-outer)*(level-values[outer])/d:outer;}inner=outer;}\n    return limit;\n  }\n  function footprints(bins,signals){\n    if(bins.length<3)return [];\n    const sorted=bins.slice().sort((a,b)=>a-b),noise=quantile(sorted,.2);\n    const smooth=bins.map((_,i)=>{const values=bins.slice(Math.max(0,i-1),Math.min(bins.length,i+2));return values.reduce((a,b)=>a+b,0)/values.length;});\n    const result=[];\n    signals.forEach(signal=>{\n      const left=index(signal.start_khz,bins.length),right=index(signal.end_khz,bins.length);if(right<left)return;\n      let peak=index(signal.frequency_khz,bins.length),strength=noise;\n      for(let i=left;i<=right;i++)if(smooth[i]>strength){strength=smooth[i];peak=i;}\n      if(strength<=noise+250)return;\n      let min=0,max=bins.length-1,minFrequency=data.start_khz,maxFrequency=data.start_khz+data.span_khz;\n      signals.forEach(other=>{if(other===signal)return;if(other.frequency_khz<signal.frequency_khz){const bound=(other.end_khz+signal.start_khz)/2;minFrequency=Math.max(minFrequency,bound);min=Math.max(min,index(bound,bins.length));}else if(other.frequency_khz>signal.frequency_khz){const bound=(signal.end_khz+other.start_khz)/2;maxFrequency=Math.min(maxFrequency,bound);max=Math.min(max,index(bound,bins.length));}});\n      if(min>peak||max<peak)return;\n      const lower=noise+(strength-noise)*.3,upper=noise+(strength-noise)*.7;\n      const ll=crossing(smooth,peak,min,-1,lower),lh=crossing(smooth,peak,min,-1,upper),rl=crossing(smooth,peak,max,1,lower),rh=crossing(smooth,peak,max,1,upper);\n      const p={center:signal.frequency_khz,rate:signal.symbolrate_ksps,upper,ls:frequency(lh,bins.length),rs:frequency(rh,bins.length),lm:(frequency(lh,bins.length)-frequency(ll,bins.length))/(upper-lower),rm:(frequency(rh,bins.length)-frequency(rl,bins.length))/(upper-lower)};\n      p.leftAt=level=>Math.max(minFrequency,Math.min(p.center,p.ls+p.lm*(Math.min(level,upper)-upper)));\n      p.rightAt=level=>Math.min(maxFrequency,Math.max(p.center,p.rs+p.rm*(Math.min(level,upper)-upper)));\n      p.left=p.leftAt(noise);p.right=p.rightAt(noise);result.push(p);\n    });\n    return result;\n  }\n  const signalMiddle=peak=>(peak.left+peak.right)/2;\n  function updateLabels(peaks){\n    const now=performance.now(),used=new Set();\n    labels=labels.filter(label=>{\n      const tolerance=Math.max(20,Math.min(80,(label.peak.right-label.peak.left)*.12));\n      const matches=peaks.filter(p=>!used.has(p)&&Math.abs(p.center-label.peak.center)<=tolerance).sort((a,b)=>Math.abs(a.center-label.peak.center)-Math.abs(b.center-label.peak.center));\n      if(matches.length){label.peak=matches[0];label.missing=null;used.add(matches[0]);return true;}\n      if(label.missing===null)label.missing=now;return now-label.missing<2000;\n    });\n    (data.tuners||[]).forEach((tuner,ch)=>{\n      if(!tuner.locked||!tuner.service)return;\n      const peak=peaks.find(p=>tuner.frequency_khz>=p.left&&tuner.frequency_khz<=p.right);if(!peak)return;\n      let label=labels.find(value=>value.peak===peak);if(!label){label={peak,calls:['',''],missing:null};labels.push(label);}\n      label.calls=label.calls.map(call=>call?tuner.service:'');label.calls[ch]=tuner.service;\n    });\n  }\n  let peaks=[];\n  function clamp(){const start=data?.start_khz||10490500,total=data?.span_khz||9000;span=Math.max(250,Math.min(total,span));low=Math.max(start,Math.min(start+total-span,low));}\n  function draw(){\n    if(panel.hidden||!ctx)return;\n    const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;if(w<1||h<1)return;\n    const ratio=Math.min(3,window.devicePixelRatio||1);canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);\n    ctx.fillStyle='#0a1610';ctx.fillRect(0,0,w,h);\n    const pad=9,top=25,bottom=h-25,middle=(top+bottom)/2,height=bottom-top,x=f=>pad+(f-low)*(w-2*pad)/span;\n    ctx.font='12px system-ui';ctx.lineWidth=1;ctx.strokeStyle='#263e2e';\n    for(let i=0;i<=4;i++){const y=top+height*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();}\n    ctx.strokeStyle='#597362';ctx.beginPath();ctx.moveTo(pad,middle);ctx.lineTo(w-pad,middle);ctx.stroke();ctx.strokeStyle='#263e2e';\n    const step=span>4000?1000:span>1500?500:span>600?100:50;\n    for(let f=Math.ceil(low/step)*step;f<=low+span;f+=step){const px=x(f);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,bottom);ctx.stroke();ctx.fillStyle='#b3c5b8';const text=(f/1000).toFixed(step>=1000?0:2),width=ctx.measureText(text).width;ctx.fillText(text,Math.max(pad,Math.min(w-pad-width,px-width/2)),h-7);}\n    ctx.fillStyle='#aac1b1';ctx.fillText('MHz',w-33,16);\n    if(!data?.online||data.bins.length<3){\n      const name=source==='rtl'?'Lokales RTL-Spektrum':'BATC-Spektrum';\n      ctx.fillText(name+(data?' offline':' wird geladen …'),pad,top+24);return;\n    }\n    const rtl=data.source==='RTL-SDR';\n    const sorted=data.bins.slice().sort((a,b)=>a-b);\n    const floor=rtl?1500:Math.max(0,quantile(sorted,.125)-1000);\n    const ceiling=Math.max(floor+12000,quantile(sorted,.99)+2500);\n    // The RTL feed is already corrected and scaled by the Pi, as in Longmynd Mobil.\n    const rtlTop=Math.max(15,3*Math.ceil(((sorted[sorted.length-1]-9000)/1250+1)/3));\n    const y=value=>{\n      if(!rtl)return bottom-height*Math.max(0,Math.min(1,(value-floor)/(ceiling-floor)));\n      const db=(value-9000)/1250;\n      const position=db<0?.08*(1+Math.max(-6,db)/6):.08+.92*db/rtlTop;\n      return bottom-height*position;\n    };\n    const line=new Path2D();let first=null,last=null;\n    data.bins.forEach((value,i)=>{const f=frequency(i,data.bins.length);if(f<low||f>low+span)return;const px=x(f),py=y(value);if(first===null){line.moveTo(px,py);first=px;}else line.lineTo(px,py);last=px;});\n    if(first===null)return;const fill=new Path2D(line);fill.lineTo(last,bottom);fill.lineTo(first,bottom);fill.closePath();\n    ctx.fillStyle=rtl?'#287e5060':'#82958a38';ctx.fill(fill);ctx.strokeStyle=rtl?'#87e1ab':'#aabbb0';ctx.lineWidth=1.2;ctx.stroke(line);\n    (data.tuners||[]).forEach((tuner,ch)=>{\n      const f=tuner.frequency_khz,peak=peaks.find(p=>f>=p.left&&f<=p.right);\n      const markerFrequency=peak?signalMiddle(peak):f;if(markerFrequency<low||markerFrequency>low+span)return;\n      const regionTop=ch===0?top:middle,regionBottom=ch===0?middle:bottom,px=x(markerFrequency);\n      if(peak){\n        ctx.save();ctx.beginPath();ctx.rect(pad,regionTop,w-2*pad,regionBottom-regionTop);ctx.clip();\n        const boundary=new Path2D();boundary.moveTo(x(peak.leftAt(floor)),bottom);boundary.lineTo(x(peak.leftAt(peak.upper)),y(peak.upper));boundary.lineTo(x(peak.leftAt(peak.upper)),top);boundary.lineTo(x(peak.rightAt(peak.upper)),top);boundary.lineTo(x(peak.rightAt(peak.upper)),y(peak.upper));boundary.lineTo(x(peak.rightAt(floor)),bottom);boundary.closePath();ctx.clip(boundary);\n        ctx.fillStyle=colors[ch]+'99';ctx.fill(fill);ctx.strokeStyle=colors[ch];ctx.stroke(line);ctx.restore();\n      }\n      const centerY=(regionTop+regionBottom)/2;ctx.strokeStyle=colors[ch];ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,centerY-11);ctx.lineTo(px,centerY+11);ctx.stroke();\n      ctx.fillStyle=colors[ch];ctx.beginPath();ctx.arc(px,centerY,8,0,2*Math.PI);ctx.fill();ctx.fillStyle='#0a1610';ctx.textAlign='center';ctx.fillText(String(ch+1),px,centerY+4);ctx.textAlign='left';\n    });\n    labels.forEach(label=>{const peak=label.peak,center=signalMiddle(peak);if(center<low||center>low+span)return;const text=[...new Set(label.calls.filter(Boolean))].join(' / ');if(!text)return;ctx.fillStyle=label.calls[0]?colors[0]:colors[1];const width=ctx.measureText(text).width;ctx.fillText(text,Math.max(pad,Math.min(w-pad-width,x(center)-width/2)),16);});\n  }\n  async function refresh(){\n    if(!alive)return;\n    const revision=sourceRevision;\n    if(!panel.hidden&&!document.hidden){\n      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);\n      request=controller;\n      try{\n        const response=await fetch('api/spectrum?source='+source,{cache:'no-store',signal:controller.signal});\n        if(!response.ok)throw Error('spectrum');\n        const next=await response.json();\n        if(revision===sourceRevision&&alive){\n          data=next;clamp();\n          if(data.online){peaks=footprints(data.bins,data.signals||[]);updateLabels(peaks);}\n          else{peaks=[];labels.forEach(label=>{label.missing=null;});}\n          draw();\n        }\n      }catch(_){\n        if(revision===sourceRevision&&alive){\n          if(data)data.online=false;else data={online:false,bins:[]};\n          peaks=[];draw();\n        }\n      }finally{\n        clearTimeout(timer);request=null;\n      }\n    }\n    if(alive)refreshTimer=setTimeout(refresh,revision===sourceRevision?500:0);\n  }\n  sourceSelect.addEventListener('change',()=>{\n    const next=sourceSelect.value==='rtl'?'rtl':'batc';\n    if(next===source)return;\n    source=next;sourceRevision++;store('longmyndSpectrumSource',source);\n    data=null;peaks=[];labels=[];hover=null;\n    clearTimeout(holdTimer);cancelSelection();lastTap=null;draw();\n    if(request)request.abort();\n    else{clearTimeout(refreshTimer);refresh();}\n  });\n  const position=event=>event.clientX-canvas.getBoundingClientRect().left;\n  function zoom(factor,anchor){const width=canvas.getBoundingClientRect().width-18,fraction=Math.max(0,Math.min(1,(anchor-9)/width)),frequency=low+fraction*span;span*=factor;clamp();low=frequency-fraction*span;clamp();draw();}\n  canvas.addEventListener('wheel',event=>{cancelSelection();clearTimeout(holdTimer);event.preventDefault();zoom(Math.exp(event.deltaY*.0015),position(event));},{passive:false});\n  function resetView(){cancelSelection();low=data?.start_khz||10490500;span=data?.span_khz||9000;draw();}\n  canvas.addEventListener('dblclick',resetView);\n  const pointers=new Map();let gesture=null,interaction=null,holdTimer=null,singleTimer=null,lastTap=null;\n  function cancelSelection(){clearTimeout(singleTimer);window.LongmyndControl?.clearPreview?.();}\n  function select(point,manual){\n    const control=window.LongmyndControl;if(!alive||!control?.enabled||!data?.online)return;\n    const rect=canvas.getBoundingClientRect(),clicked=low+(point.x-9)*span/(rect.width-18),channel=point.y<rect.height/2?0:1;\n    const tolerance=Math.min(180,span*10/(rect.width-18));\n    const candidates=peaks.map(peak=>({peak,gap:Math.max(0,peak.left-clicked,clicked-peak.right)})).filter(value=>value.gap<=tolerance).sort((a,b)=>a.gap-b.gap||Math.abs(a.peak.center-clicked)-Math.abs(b.peak.center-clicked));\n    const peak=candidates[0]?.peak,f=Math.round(peak?peak.center:Math.max(data.start_khz,Math.min(data.start_khz+data.span_khz,clicked))),rate=peak?Math.round(peak.rate):Number(data.tuners?.[channel]?.symbolrate_ksps)||333;\n    if(manual||!peak||rate<33||rate>27500)control.manual(channel,f,rate);else control.tune(channel,f,rate);\n  }\n  const point=event=>{const rect=canvas.getBoundingClientRect();return {x:event.clientX-rect.left,y:event.clientY-rect.top};};\n  canvas.addEventListener('pointerdown',event=>{\n    canvas.setPointerCapture(event.pointerId);const current=point(event);pointers.set(event.pointerId,{x:current.x,y:event.clientY});gesture=null;\n    if(pointers.size===1){\n      interaction={id:event.pointerId,start:current,moved:false,multi:false,long:false};\n      clearTimeout(holdTimer);holdTimer=setTimeout(()=>{if(interaction&&!interaction.moved&&!interaction.multi){interaction.long=true;cancelSelection();select(interaction.start,true);}},550);\n    }else{if(interaction)interaction.multi=true;clearTimeout(holdTimer);cancelSelection();}\n  });\n  canvas.addEventListener('pointermove',event=>{\n    hover=position(event);const current=point(event);\n    if(interaction&&Math.hypot(current.x-interaction.start.x,current.y-interaction.start.y)>8){interaction.moved=true;clearTimeout(holdTimer);cancelSelection();}\n    if(pointers.has(event.pointerId)){\n      const before=pointers.get(event.pointerId);pointers.set(event.pointerId,{x:hover,y:event.clientY});\n      if(pointers.size===2){const values=[...pointers.values()],distance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y),anchor=(values[0].x+values[1].x)/2;if(gesture&&distance>0)zoom(gesture/distance,anchor);gesture=distance;}\n      else if(pointers.size===1&&interaction?.moved){low+=(before.x-hover)*span/(canvas.getBoundingClientRect().width-18);clamp();}\n    }\n    draw();\n  });\n  canvas.addEventListener('pointerup',event=>{\n    clearTimeout(holdTimer);const current=point(event),tap=interaction&&interaction.id===event.pointerId&&!interaction.moved&&!interaction.multi&&!interaction.long;\n    pointers.delete(event.pointerId);gesture=null;\n    if(tap){\n      const now=performance.now();\n      if(lastTap&&now-lastTap.time<400&&Math.hypot(current.x-lastTap.point.x,current.y-lastTap.point.y)<24){resetView();lastTap=null;}\n      else{\n        cancelSelection();lastTap={point:current,time:now};\n        if(data?.online)window.LongmyndControl?.preview?.(current.y<canvas.getBoundingClientRect().height/2?0:1);\n        singleTimer=setTimeout(()=>{cancelSelection();select(current,false);},400);\n      }\n    }\n    if(!pointers.size)interaction=null;\n  });\n  canvas.addEventListener('pointercancel',event=>{pointers.delete(event.pointerId);gesture=null;interaction=null;clearTimeout(holdTimer);cancelSelection();});\n  canvas.addEventListener('contextmenu',event=>{if(!window.LongmyndControl?.enabled)return;event.preventDefault();clearTimeout(holdTimer);cancelSelection();if(interaction)interaction.long=true;select(point(event),true);});\n  canvas.addEventListener('pointerleave',()=>{if(!pointers.size){hover=null;draw();}});\n  canvas.addEventListener('keydown',event=>{if(['+','=','-','0','ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();if(event.key==='0'){low=data?.start_khz||10490500;span=data?.span_khz||9000;}else if(event.key==='ArrowLeft')low-=span*.1;else if(event.key==='ArrowRight')low+=span*.1;else zoom(event.key==='-'?1.3:1/1.3,canvas.getBoundingClientRect().width/2);clamp();draw();}});\n  if(window.ResizeObserver)new ResizeObserver(draw).observe(canvas);else window.addEventListener('resize',draw);\n  window.addEventListener('pagehide',()=>{alive=false;clearTimeout(refreshTimer);request?.abort();clearTimeout(holdTimer);cancelSelection();});\n  window.LongmyndSpectrum={footprints,crossing};draw();refresh();\n})();\n"
-CHAT_JS = "(() => {\n  'use strict';\n  const panel=document.getElementById('chatPanel'),toggle=document.getElementById('toggleChat'),history=document.getElementById('chatHistory');\n  const input=document.getElementById('chatInput'),send=document.getElementById('chatSend'),form=document.getElementById('chatForm');\n  const settings=document.getElementById('chatDialog'),callsign=document.getElementById('chatCallsign'),automatic=document.getElementById('chatAutomatic');\n  const login=document.getElementById('chatLogin'),logout=document.getElementById('chatLogout'),connection=document.getElementById('chatConnection');\n  const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch(_){return fallback;}};\n  const store=(key,value)=>{try{localStorage.setItem(key,value);}catch(_){}};\n  callsign.value=read('longmyndChatCallsign','');automatic.checked=read('longmyndChatAutomatic','off')==='on';\n  panel.hidden=read('longmyndChatVisible','on')==='off';toggle.setAttribute('aria-pressed',String(!panel.hidden));\n  let following=true,updating=false,interaction=0,savedScroll=0,alive=true,connected=false,nickname='',requested='',pending=null;\n  const entries=new Map();\n  const valid=value=>/^[A-Z0-9][A-Z0-9/ -]{1,19}$/.test(value);\n  let desired=automatic.checked&&valid(callsign.value.trim().toUpperCase())?callsign.value.trim().toUpperCase():'';\n  const atBottom=()=>history.scrollHeight-history.clientHeight-history.scrollTop<=2;\n  history.addEventListener('scroll',()=>{if(!updating)following=atBottom();});\n  ['pointerdown','wheel','keydown'].forEach(event=>history.addEventListener(event,()=>{interaction++;updating=false;},{passive:true}));\n  function followAfterLayout(version){requestAnimationFrame(()=>{if(following&&version===interaction)history.scrollTop=history.scrollHeight;updating=false;});}\n  toggle.onclick=()=>{\n    updating=true;if(!panel.hidden)savedScroll=history.scrollTop;panel.hidden=!panel.hidden;\n    toggle.setAttribute('aria-pressed',String(!panel.hidden));store('longmyndChatVisible',panel.hidden?'off':'on');\n    requestAnimationFrame(()=>{if(!panel.hidden)history.scrollTop=following?history.scrollHeight:savedScroll;updating=false;});\n  };\n  const openSettings=()=>{if(settings.showModal)settings.showModal();else settings.setAttribute('open','');};\n  document.getElementById('chatSettings').onclick=openSettings;\n  document.getElementById('chatClose').onclick=()=>{if(settings.close)settings.close();else settings.removeAttribute('open');};\n  callsign.addEventListener('input',()=>store('longmyndChatCallsign',callsign.value.trim()));\n  automatic.addEventListener('change',()=>store('longmyndChatAutomatic',automatic.checked?'on':'off'));\n  function state(message){\n    connection.textContent=message;toggle.title=message;input.placeholder=nickname?'Nachricht als '+nickname+' schreiben …':'Zum Schreiben über „Chat-Anmeldung“ anmelden';\n    send.disabled=!connected||!nickname||!!pending;logout.disabled=!desired&&!nickname;\n    if(!entries.size)history.textContent=message;\n  }\n  function append(messages){\n    const version=interaction;updating=true;\n    messages.forEach(message=>{\n      if(!message||typeof message!=='object')return;\n      const timestamp=String(message.time||'').slice(0,64),name=String(message.name||'').replace(/[\\r\\n]/g,' ').slice(0,100),text=String(message.message||'').replace(/[\\r\\n]/g,' ').slice(0,1000);\n      const key=timestamp+'\\0'+name+'\\0'+text;if(entries.has(key))return;\n      if(!entries.size)history.textContent='';\n      const row=document.createElement('div');row.className='chat-message';\n      const time=document.createElement('span');time.className='chat-time';const date=new Date(timestamp);time.textContent=Number.isNaN(date.getTime())?'':date.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+'  ';\n      const call=document.createElement('span');call.className='chat-call';call.textContent=name+': ';\n      const body=document.createElement('span');body.className='chat-text';body.textContent=text;\n      row.append(time,call,body);history.appendChild(row);entries.set(key,row);\n      while(entries.size>100){const oldest=entries.keys().next().value;entries.get(oldest).remove();entries.delete(oldest);}\n      if(pending&&name===nickname&&text===pending.text&&!Number.isNaN(date.getTime())&&date.getTime()>=pending.time-3000){\n        clearTimeout(pending.timer);if(input.value.trim()===pending.text)input.value='';pending=null;state('Angemeldet als '+nickname);\n      }\n    });\n    followAfterLayout(version);\n  }\n  if(!window.io){state('Chat konnte nicht geladen werden');return;}\n  const socket=io('https://eshail.batc.org.uk/',{path:'/wb/chat/socket.io',query:{room:'eshail-wb'},autoConnect:false,reconnection:true,reconnectionDelay:1500,reconnectionDelayMax:15000,timeout:10000});\n  function register(){\n    if(!connected)return;nickname='';requested=desired;\n    socket.emit('setnick',{nick:desired});state(desired?'Chat-Anmeldung läuft …':'Chat verbunden · nicht angemeldet');\n  }\n  socket.on('connect',()=>{connected=true;nickname='';requested='';if(desired)register();else state('Chat verbunden · nicht angemeldet');});\n  socket.on('disconnect',()=>{\n    connected=false;nickname='';requested='';\n    if(pending){clearTimeout(pending.timer);pending=null;}\n    state('Chat getrennt · Verbindung wird wiederhergestellt; Entwurf bleibt erhalten');\n  });\n  socket.on('connect_error',()=>{connected=false;nickname='';state('BATC-Chat vorübergehend nicht erreichbar · neuer Versuch …');});\n  socket.on('history',data=>{if(Array.isArray(data?.history))append(data.history.slice(-100));});\n  socket.on('message',message=>append([message]));\n  socket.on('nicks',data=>{\n    const nicks=Array.isArray(data?.nicks)?data.nicks:[];\n    nickname=connected&&desired&&requested===desired&&nicks.includes(desired)?desired:'';\n    state(nickname?'Angemeldet als '+nickname:desired?'Rufzeichen-Anmeldung wird bestätigt …':'Chat verbunden · nicht angemeldet');\n  });\n  login.onclick=()=>{\n    const value=callsign.value.trim().toUpperCase();\n    if(!valid(value)){state('Bitte ein Rufzeichen mit 2–20 Zeichen eingeben');callsign.focus();return;}\n    callsign.value=value;store('longmyndChatCallsign',value);store('longmyndChatAutomatic',automatic.checked?'on':'off');desired=value;\n    if(connected)register();else{state('Chat wird verbunden …');socket.connect();}\n  };\n  logout.onclick=()=>{desired='';nickname='';requested='';if(connected)register();else state('Nicht angemeldet');};\n  form.addEventListener('submit',event=>{\n    event.preventDefault();const text=input.value.trim();if(!text||pending)return;\n    if(!connected||!socket.connected||!nickname){openSettings();return;}\n    if(text.length>500){state('Bitte höchstens 500 Zeichen senden');return;}\n    pending={text,time:Date.now(),timer:null};\n    pending.timer=setTimeout(()=>{if(!pending)return;pending=null;state('Senden nicht bestätigt · Entwurf bleibt erhalten; vor erneutem Senden den Chat prüfen');},10000);\n    state('Nachricht wird gesendet …');\n    // Never buffer or automatically replay a public chat message after disconnection.\n    socket.volatile.emit('message',{message:text});\n  });\n  if(window.ResizeObserver)new ResizeObserver(()=>{if(following&&!panel.hidden){updating=true;followAfterLayout(interaction);}}).observe(history);\n  window.addEventListener('pagehide',()=>{alive=false;if(pending)clearTimeout(pending.timer);socket.disconnect();});\n  state('BATC-Chat wird verbunden …');socket.connect();\n})();\n"
+SPECTRUM_JS = "(() => {\n  'use strict';\n  const panel=document.getElementById('spectrumPanel'),canvas=document.getElementById('spectrum'),button=document.getElementById('toggleSpectrum');\n  const sourceSelect=document.getElementById('spectrumSource');\n  const ctx=canvas.getContext('2d');\n  const colors=['#79e597','#ffc669'];\n  let data=null,low=10490500,span=9000,labels=[],alive=true,hover=null;\n  const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch(_){return fallback;}};\n  const store=(key,value)=>{try{localStorage.setItem(key,value);}catch(_){}};\n  let source=read('longmyndSpectrumSource','batc')==='rtl'?'rtl':'batc';\n  let sourceRevision=0,request=null,refreshTimer=null;\n  sourceSelect.value=source;\n  const visible=read('longmyndSpectrum','on')!=='off';panel.hidden=!visible;button.setAttribute('aria-pressed',String(visible));\n  button.onclick=()=>{panel.hidden=!panel.hidden;button.setAttribute('aria-pressed',String(!panel.hidden));store('longmyndSpectrum',panel.hidden?'off':'on');if(!panel.hidden)draw();};\n  const frequency=(index,count)=>data.start_khz+(index+1)*data.span_khz/count;\n  const index=(f,count)=>Math.max(0,Math.min(count-1,Math.round((f-data.start_khz)*count/data.span_khz-1)));\n  const quantile=(values,fraction)=>values[Math.floor((values.length-1)*fraction)]||0;\n  function crossing(values,peak,limit,direction,level){\n    let inner=peak;\n    while(inner!==limit){const outer=inner+direction;if(values[outer]<=level){const d=values[inner]-values[outer];return d>0?outer+(inner-outer)*(level-values[outer])/d:outer;}inner=outer;}\n    return limit;\n  }\n  function footprints(bins,signals){\n    if(bins.length<3)return [];\n    const sorted=bins.slice().sort((a,b)=>a-b),noise=quantile(sorted,.2);\n    const smooth=bins.map((_,i)=>{const values=bins.slice(Math.max(0,i-1),Math.min(bins.length,i+2));return values.reduce((a,b)=>a+b,0)/values.length;});\n    const result=[];\n    signals.forEach(signal=>{\n      const left=index(signal.start_khz,bins.length),right=index(signal.end_khz,bins.length);if(right<left)return;\n      let peak=index(signal.frequency_khz,bins.length),strength=noise;\n      for(let i=left;i<=right;i++)if(smooth[i]>strength){strength=smooth[i];peak=i;}\n      if(strength<=noise+250)return;\n      let min=0,max=bins.length-1,minFrequency=data.start_khz,maxFrequency=data.start_khz+data.span_khz;\n      signals.forEach(other=>{if(other===signal)return;if(other.frequency_khz<signal.frequency_khz){const bound=(other.end_khz+signal.start_khz)/2;minFrequency=Math.max(minFrequency,bound);min=Math.max(min,index(bound,bins.length));}else if(other.frequency_khz>signal.frequency_khz){const bound=(signal.end_khz+other.start_khz)/2;maxFrequency=Math.min(maxFrequency,bound);max=Math.min(max,index(bound,bins.length));}});\n      if(min>peak||max<peak)return;\n      const lower=noise+(strength-noise)*.3,upper=noise+(strength-noise)*.7;\n      const ll=crossing(smooth,peak,min,-1,lower),lh=crossing(smooth,peak,min,-1,upper),rl=crossing(smooth,peak,max,1,lower),rh=crossing(smooth,peak,max,1,upper);\n      const p={center:signal.frequency_khz,rate:signal.symbolrate_ksps,upper,ls:frequency(lh,bins.length),rs:frequency(rh,bins.length),lm:(frequency(lh,bins.length)-frequency(ll,bins.length))/(upper-lower),rm:(frequency(rh,bins.length)-frequency(rl,bins.length))/(upper-lower)};\n      p.leftAt=level=>Math.max(minFrequency,Math.min(p.center,p.ls+p.lm*(Math.min(level,upper)-upper)));\n      p.rightAt=level=>Math.min(maxFrequency,Math.max(p.center,p.rs+p.rm*(Math.min(level,upper)-upper)));\n      p.left=p.leftAt(noise);p.right=p.rightAt(noise);result.push(p);\n    });\n    return result;\n  }\n  const signalMiddle=peak=>(peak.left+peak.right)/2;\n  function updateLabels(peaks){\n    const now=performance.now(),used=new Set();\n    labels=labels.filter(label=>{\n      const tolerance=Math.max(20,Math.min(80,(label.peak.right-label.peak.left)*.12));\n      const matches=peaks.filter(p=>!used.has(p)&&Math.abs(p.center-label.peak.center)<=tolerance).sort((a,b)=>Math.abs(a.center-label.peak.center)-Math.abs(b.center-label.peak.center));\n      if(matches.length){label.peak=matches[0];label.missing=null;used.add(matches[0]);return true;}\n      if(label.missing===null)label.missing=now;return now-label.missing<2000;\n    });\n    (data.tuners||[]).forEach((tuner,ch)=>{\n      if(!tuner.locked||!tuner.service)return;\n      const peak=peaks.find(p=>tuner.frequency_khz>=p.left&&tuner.frequency_khz<=p.right);if(!peak)return;\n      let label=labels.find(value=>value.peak===peak);if(!label){label={peak,calls:['',''],missing:null};labels.push(label);}\n      label.calls=label.calls.map(call=>call?tuner.service:'');label.calls[ch]=tuner.service;\n    });\n  }\n  let peaks=[];\n  function clamp(){const start=data?.start_khz||10490500,total=data?.span_khz||9000;span=Math.max(250,Math.min(total,span));low=Math.max(start,Math.min(start+total-span,low));}\n  function draw(){\n    if(panel.hidden||!ctx)return;\n    const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;if(w<1||h<1)return;\n    const ratio=Math.min(3,window.devicePixelRatio||1);canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);\n    ctx.fillStyle='#0a1610';ctx.fillRect(0,0,w,h);\n    const pad=9,top=25,bottom=h-25,middle=(top+bottom)/2,height=bottom-top,x=f=>pad+(f-low)*(w-2*pad)/span;\n    ctx.font='12px system-ui';ctx.lineWidth=1;ctx.strokeStyle='#263e2e';\n    for(let i=0;i<=4;i++){const y=top+height*i/4;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke();}\n    ctx.strokeStyle='#597362';ctx.beginPath();ctx.moveTo(pad,middle);ctx.lineTo(w-pad,middle);ctx.stroke();ctx.strokeStyle='#263e2e';\n    const step=span>4000?1000:span>1500?500:span>600?100:50;\n    for(let f=Math.ceil(low/step)*step;f<=low+span;f+=step){const px=x(f);ctx.beginPath();ctx.moveTo(px,top);ctx.lineTo(px,bottom);ctx.stroke();ctx.fillStyle='#b3c5b8';const text=(f/1000).toFixed(step>=1000?0:2),width=ctx.measureText(text).width;ctx.fillText(text,Math.max(pad,Math.min(w-pad-width,px-width/2)),h-7);}\n    ctx.fillStyle='#aac1b1';ctx.fillText('MHz',w-33,16);\n    if(!data?.online||data.bins.length<3){\n      const name=source==='rtl'?'Lokales RTL-Spektrum':'BATC-Spektrum';\n      ctx.fillText(name+(data?' offline':' wird geladen …'),pad,top+24);return;\n    }\n    const rtl=data.source==='RTL-SDR';\n    const sorted=data.bins.slice().sort((a,b)=>a-b);\n    const floor=rtl?1500:Math.max(0,quantile(sorted,.125)-1000);\n    const ceiling=Math.max(floor+12000,quantile(sorted,.99)+2500);\n    // The RTL feed is already corrected and scaled by the Pi, as in Longmynd Mobil.\n    const rtlTop=Math.max(15,3*Math.ceil(((sorted[sorted.length-1]-9000)/1250+1)/3));\n    const localDisplayGain = 1.32;\n    const y=value=>{\n      if(!rtl)return bottom-height*Math.max(0,Math.min(1,(value-floor)/(ceiling-floor)));\n      const db=(value-9000)/1250;\n      const position=db<0?.08*(1+Math.max(-6,db)/6):Math.min(.94,.08+.92*db/rtlTop*localDisplayGain);\n      return bottom-height*position;\n    };\n    const line=new Path2D();let first=null,last=null;\n    data.bins.forEach((value,i)=>{const f=frequency(i,data.bins.length);if(f<low||f>low+span)return;const px=x(f),py=y(value);if(first===null){line.moveTo(px,py);first=px;}else line.lineTo(px,py);last=px;});\n    if(first===null)return;const fill=new Path2D(line);fill.lineTo(last,bottom);fill.lineTo(first,bottom);fill.closePath();\n    ctx.fillStyle=rtl?'#287e5060':'#82958a38';ctx.fill(fill);ctx.strokeStyle=rtl?'#87e1ab':'#aabbb0';ctx.lineWidth=1.2;ctx.stroke(line);\n    (data.tuners||[]).forEach((tuner,ch)=>{\n      const f=tuner.frequency_khz,peak=peaks.find(p=>f>=p.left&&f<=p.right);\n      const markerFrequency=peak?signalMiddle(peak):f;if(markerFrequency<low||markerFrequency>low+span)return;\n      const regionTop=ch===0?top:middle,regionBottom=ch===0?middle:bottom,px=x(markerFrequency);\n      if(peak){\n        ctx.save();ctx.beginPath();ctx.rect(pad,regionTop,w-2*pad,regionBottom-regionTop);ctx.clip();\n        const boundary=new Path2D();boundary.moveTo(x(peak.leftAt(floor)),bottom);boundary.lineTo(x(peak.leftAt(peak.upper)),y(peak.upper));boundary.lineTo(x(peak.leftAt(peak.upper)),top);boundary.lineTo(x(peak.rightAt(peak.upper)),top);boundary.lineTo(x(peak.rightAt(peak.upper)),y(peak.upper));boundary.lineTo(x(peak.rightAt(floor)),bottom);boundary.closePath();ctx.clip(boundary);\n        ctx.fillStyle=colors[ch]+'99';ctx.fill(fill);ctx.strokeStyle=colors[ch];ctx.stroke(line);ctx.restore();\n      }\n      const centerY=(regionTop+regionBottom)/2;ctx.strokeStyle=colors[ch];ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,centerY-11);ctx.lineTo(px,centerY+11);ctx.stroke();\n      ctx.fillStyle=colors[ch];ctx.beginPath();ctx.arc(px,centerY,8,0,2*Math.PI);ctx.fill();ctx.fillStyle='#0a1610';ctx.textAlign='center';ctx.fillText(String(ch+1),px,centerY+4);ctx.textAlign='left';\n    });\n    labels.forEach(label=>{const peak=label.peak,center=signalMiddle(peak);if(center<low||center>low+span)return;const text=[...new Set(label.calls.filter(Boolean))].join(' / ');if(!text)return;ctx.fillStyle=label.calls[0]?colors[0]:colors[1];const width=ctx.measureText(text).width;ctx.fillText(text,Math.max(pad,Math.min(w-pad-width,x(center)-width/2)),16);});\n  }\n  async function refresh(){\n    if(!alive)return;\n    const revision=sourceRevision;\n    if(!panel.hidden&&!document.hidden){\n      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);\n      request=controller;\n      try{\n        const response=await fetch('api/spectrum?source='+source,{cache:'no-store',signal:controller.signal});\n        if(!response.ok)throw Error('spectrum');\n        const next=await response.json();\n        if(revision===sourceRevision&&alive){\n          data=next;clamp();\n          if(data.online){peaks=footprints(data.bins,data.signals||[]);updateLabels(peaks);}\n          else{peaks=[];labels.forEach(label=>{label.missing=null;});}\n          draw();\n        }\n      }catch(_){\n        if(revision===sourceRevision&&alive){\n          if(data)data.online=false;else data={online:false,bins:[]};\n          peaks=[];draw();\n        }\n      }finally{\n        clearTimeout(timer);request=null;\n      }\n    }\n    if(alive)refreshTimer=setTimeout(refresh,revision===sourceRevision?500:0);\n  }\n  sourceSelect.addEventListener('change',()=>{\n    const next=sourceSelect.value==='rtl'?'rtl':'batc';\n    if(next===source)return;\n    source=next;sourceRevision++;store('longmyndSpectrumSource',source);\n    data=null;peaks=[];labels=[];hover=null;\n    clearTimeout(holdTimer);cancelSelection();lastTap=null;draw();\n    if(request)request.abort();\n    else{clearTimeout(refreshTimer);refresh();}\n  });\n  const position=event=>event.clientX-canvas.getBoundingClientRect().left;\n  function zoom(factor,anchor){const width=canvas.getBoundingClientRect().width-18,fraction=Math.max(0,Math.min(1,(anchor-9)/width)),frequency=low+fraction*span;span*=factor;clamp();low=frequency-fraction*span;clamp();draw();}\n  canvas.addEventListener('wheel',event=>{cancelSelection();clearTimeout(holdTimer);event.preventDefault();zoom(Math.exp(event.deltaY*.0015),position(event));},{passive:false});\n  function resetView(){cancelSelection();low=data?.start_khz||10490500;span=data?.span_khz||9000;draw();}\n  canvas.addEventListener('dblclick',resetView);\n  const pointers=new Map();let gesture=null,interaction=null,holdTimer=null,singleTimer=null,lastTap=null;\n  function cancelSelection(){clearTimeout(singleTimer);window.LongmyndControl?.clearPreview?.();}\n  function select(point,manual){\n    const control=window.LongmyndControl;if(!alive||!control?.enabled||!data?.online)return;\n    const rect=canvas.getBoundingClientRect(),clicked=low+(point.x-9)*span/(rect.width-18),channel=point.y<rect.height/2?0:1;\n    const tolerance=Math.min(180,span*10/(rect.width-18));\n    const candidates=peaks.map(peak=>({peak,gap:Math.max(0,peak.left-clicked,clicked-peak.right)})).filter(value=>value.gap<=tolerance).sort((a,b)=>a.gap-b.gap||Math.abs(a.peak.center-clicked)-Math.abs(b.peak.center-clicked));\n    const peak=candidates[0]?.peak,f=Math.round(peak?peak.center:Math.max(data.start_khz,Math.min(data.start_khz+data.span_khz,clicked))),rate=peak?Math.round(peak.rate):Number(data.tuners?.[channel]?.symbolrate_ksps)||333;\n    if(manual||!peak||rate<33||rate>27500)control.manual(channel,f,rate);else control.tune(channel,f,rate);\n  }\n  const point=event=>{const rect=canvas.getBoundingClientRect();return {x:event.clientX-rect.left,y:event.clientY-rect.top};};\n  canvas.addEventListener('pointerdown',event=>{\n    canvas.setPointerCapture(event.pointerId);const current=point(event);pointers.set(event.pointerId,{x:current.x,y:event.clientY});gesture=null;\n    if(pointers.size===1){\n      interaction={id:event.pointerId,start:current,moved:false,multi:false,long:false};\n      clearTimeout(holdTimer);holdTimer=setTimeout(()=>{if(interaction&&!interaction.moved&&!interaction.multi){interaction.long=true;cancelSelection();select(interaction.start,true);}},550);\n    }else{if(interaction)interaction.multi=true;clearTimeout(holdTimer);cancelSelection();}\n  });\n  canvas.addEventListener('pointermove',event=>{\n    hover=position(event);const current=point(event);\n    if(interaction&&Math.hypot(current.x-interaction.start.x,current.y-interaction.start.y)>8){interaction.moved=true;clearTimeout(holdTimer);cancelSelection();}\n    if(pointers.has(event.pointerId)){\n      const before=pointers.get(event.pointerId);pointers.set(event.pointerId,{x:hover,y:event.clientY});\n      if(pointers.size===2){const values=[...pointers.values()],distance=Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y),anchor=(values[0].x+values[1].x)/2;if(gesture&&distance>0)zoom(gesture/distance,anchor);gesture=distance;}\n      else if(pointers.size===1&&interaction?.moved){low+=(before.x-hover)*span/(canvas.getBoundingClientRect().width-18);clamp();}\n    }\n    draw();\n  });\n  canvas.addEventListener('pointerup',event=>{\n    clearTimeout(holdTimer);const current=point(event),tap=interaction&&interaction.id===event.pointerId&&!interaction.moved&&!interaction.multi&&!interaction.long;\n    pointers.delete(event.pointerId);gesture=null;\n    if(tap){\n      const now=performance.now();\n      if(lastTap&&now-lastTap.time<400&&Math.hypot(current.x-lastTap.point.x,current.y-lastTap.point.y)<24){resetView();lastTap=null;}\n      else{\n        cancelSelection();lastTap={point:current,time:now};\n        if(data?.online)window.LongmyndControl?.preview?.(current.y<canvas.getBoundingClientRect().height/2?0:1);\n        singleTimer=setTimeout(()=>{cancelSelection();select(current,false);},400);\n      }\n    }\n    if(!pointers.size)interaction=null;\n  });\n  canvas.addEventListener('pointercancel',event=>{pointers.delete(event.pointerId);gesture=null;interaction=null;clearTimeout(holdTimer);cancelSelection();});\n  canvas.addEventListener('contextmenu',event=>{if(!window.LongmyndControl?.enabled)return;event.preventDefault();clearTimeout(holdTimer);cancelSelection();if(interaction)interaction.long=true;select(point(event),true);});\n  canvas.addEventListener('pointerleave',()=>{if(!pointers.size){hover=null;draw();}});\n  canvas.addEventListener('keydown',event=>{if(['+','=','-','0','ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();if(event.key==='0'){low=data?.start_khz||10490500;span=data?.span_khz||9000;}else if(event.key==='ArrowLeft')low-=span*.1;else if(event.key==='ArrowRight')low+=span*.1;else zoom(event.key==='-'?1.3:1/1.3,canvas.getBoundingClientRect().width/2);clamp();draw();}});\n  if(window.ResizeObserver)new ResizeObserver(draw).observe(canvas);else window.addEventListener('resize',draw);\n  window.addEventListener('pagehide',()=>{alive=false;clearTimeout(refreshTimer);request?.abort();clearTimeout(holdTimer);cancelSelection();});\n  window.LongmyndSpectrum={footprints,crossing};draw();refresh();\n})();\n"
+CHAT_JS = "(() => {\n  'use strict';\n  const panel=document.getElementById('chatPanel'),toggle=document.getElementById('toggleChat'),history=document.getElementById('chatHistory');\n  const input=document.getElementById('chatInput'),send=document.getElementById('chatSend'),form=document.getElementById('chatForm');\n  const settings=document.getElementById('chatDialog'),callsign=document.getElementById('chatCallsign'),automatic=document.getElementById('chatAutomatic');\n  const login=document.getElementById('chatLogin'),logout=document.getElementById('chatLogout'),connection=document.getElementById('chatConnection');\n  const read=(key,fallback)=>{try{return localStorage.getItem(key)??fallback;}catch(_){return fallback;}};\n  const store=(key,value)=>{try{localStorage.setItem(key,value);}catch(_){}};\n  callsign.value=read('longmyndChatCallsign','');automatic.checked=read('longmyndChatAutomatic','off')==='on';\n  panel.hidden=read('longmyndChatVisible','on')==='off';toggle.setAttribute('aria-pressed',String(!panel.hidden));\n  let following=true,updating=false,interaction=0,savedScroll=0,alive=true,connected=false,nickname='',requested='',pending=null;\n  const entries=new Map();\n  function normalizeChatName(value){\n    const nickname=value.trim();\n    if(nickname.length<2||nickname.length>20)return '';\n    const separator=nickname.indexOf('_');\n    if(separator<0){\n      const callsign=nickname.toUpperCase();\n      return /^[A-Z0-9][A-Z0-9/ -]{1,19}$/.test(callsign)?callsign:'';\n    }\n    const callsign=nickname.slice(0,separator).toUpperCase();\n    const name=nickname.slice(separator+1);\n    return /^[A-Z0-9][A-Z0-9/-]{1,19}$/.test(callsign)&&/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(name)\n      ?callsign+'_'+name:'';\n  }\n  let desired=automatic.checked?normalizeChatName(callsign.value):'';\n  const atBottom=()=>history.scrollHeight-history.clientHeight-history.scrollTop<=2;\n  history.addEventListener('scroll',()=>{if(!updating)following=atBottom();});\n  ['pointerdown','wheel','keydown'].forEach(event=>history.addEventListener(event,()=>{interaction++;updating=false;},{passive:true}));\n  function followAfterLayout(version){requestAnimationFrame(()=>{if(following&&version===interaction)history.scrollTop=history.scrollHeight;updating=false;});}\n  toggle.onclick=()=>{\n    updating=true;if(!panel.hidden)savedScroll=history.scrollTop;panel.hidden=!panel.hidden;\n    toggle.setAttribute('aria-pressed',String(!panel.hidden));store('longmyndChatVisible',panel.hidden?'off':'on');\n    requestAnimationFrame(()=>{if(!panel.hidden)history.scrollTop=following?history.scrollHeight:savedScroll;updating=false;});\n  };\n  const openSettings=()=>{if(settings.showModal)settings.showModal();else settings.setAttribute('open','');};\n  document.getElementById('chatSettings').onclick=openSettings;\n  document.getElementById('chatClose').onclick=()=>{if(settings.close)settings.close();else settings.removeAttribute('open');};\n  callsign.addEventListener('input',()=>store('longmyndChatCallsign',callsign.value.trim()));\n  automatic.addEventListener('change',()=>store('longmyndChatAutomatic',automatic.checked?'on':'off'));\n  function state(message){\n    connection.textContent=message;toggle.title=message;input.placeholder=nickname?'Nachricht als '+nickname+' schreiben …':'Zum Schreiben über „Chat-Anmeldung“ anmelden';\n    send.disabled=!connected||!nickname||!!pending;logout.disabled=!desired&&!nickname;\n    if(!entries.size)history.textContent=message;\n  }\n  function append(messages){\n    const version=interaction;updating=true;\n    messages.forEach(message=>{\n      if(!message||typeof message!=='object')return;\n      const timestamp=String(message.time||'').slice(0,64),name=String(message.name||'').replace(/[\\r\\n]/g,' ').slice(0,100),text=String(message.message||'').replace(/[\\r\\n]/g,' ').slice(0,1000);\n      const key=timestamp+'\\0'+name+'\\0'+text;if(entries.has(key))return;\n      if(!entries.size)history.textContent='';\n      const row=document.createElement('div');row.className='chat-message';\n      const time=document.createElement('span');time.className='chat-time';const date=new Date(timestamp);time.textContent=Number.isNaN(date.getTime())?'':date.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+'  ';\n      const call=document.createElement('span');call.className='chat-call';call.textContent=name+': ';\n      const body=document.createElement('span');body.className='chat-text';body.textContent=text;\n      row.append(time,call,body);history.appendChild(row);entries.set(key,row);\n      while(entries.size>100){const oldest=entries.keys().next().value;entries.get(oldest).remove();entries.delete(oldest);}\n      if(pending&&name===nickname&&text===pending.text&&!Number.isNaN(date.getTime())&&date.getTime()>=pending.time-3000){\n        clearTimeout(pending.timer);if(input.value.trim()===pending.text)input.value='';pending=null;state('Angemeldet als '+nickname);\n      }\n    });\n    followAfterLayout(version);\n  }\n  if(!window.io){state('Chat konnte nicht geladen werden');return;}\n  const socket=io('https://eshail.batc.org.uk/',{path:'/wb/chat/socket.io',query:{room:'eshail-wb'},autoConnect:false,reconnection:true,reconnectionDelay:1500,reconnectionDelayMax:15000,timeout:10000});\n  function register(){\n    if(!connected)return;nickname='';requested=desired;\n    socket.emit('setnick',{nick:desired});state(desired?'Chat-Anmeldung läuft …':'Chat verbunden · nicht angemeldet');\n  }\n  socket.on('connect',()=>{connected=true;nickname='';requested='';if(desired)register();else state('Chat verbunden · nicht angemeldet');});\n  const roster=document.getElementById('chatRoster'),rosterNames=document.getElementById('chatRosterNames');\n  function showChatRoster(nicks){\n    const names=[...new Set(nicks.filter(name=>typeof name==='string').map(name=>name.trim()).filter(name=>name&&!['dbrooke','fl_0'].includes(name.toLowerCase())))];\n    const value=names.join(' | ');\n    if(rosterNames.textContent!==value){\n      const entries=document.createDocumentFragment();\n      names.forEach((name,index)=>{\n        if(index)entries.append(' ');\n        const entry=document.createElement('span');\n        entry.className='chat-roster-entry';\n        const parts=name.match(/^([A-Z0-9/]+)(?=[_ ]|$)(.*)$/i);\n        if(parts&&/[A-Z]/i.test(parts[1])&&/[0-9]/.test(parts[1])){\n          const call=document.createElement('span');\n          call.className='chat-roster-call';\n          call.textContent=parts[1];\n          entry.append(call,parts[2]);\n        }else{\n          entry.textContent=name;\n        }\n        if(index<names.length-1)entry.append(' |');\n        entries.append(entry);\n      });\n      rosterNames.replaceChildren(entries);\n    }\n    roster.hidden=!names.length;\n  }\n  socket.on('disconnect',()=>{\n    showChatRoster([]);\n    connected=false;nickname='';requested='';\n    if(pending){clearTimeout(pending.timer);pending=null;}\n    state('Chat getrennt · Verbindung wird wiederhergestellt; Entwurf bleibt erhalten');\n  });\n  socket.on('connect_error',()=>{showChatRoster([]);connected=false;nickname='';state('BATC-Chat vorübergehend nicht erreichbar · neuer Versuch …');});\n  socket.on('history',data=>{if(Array.isArray(data?.history))append(data.history.slice(-100));});\n  socket.on('message',message=>append([message]));\n  socket.on('nicks',data=>{\n    const nicks=Array.isArray(data?.nicks)?data.nicks:[];\n    showChatRoster(nicks);\n    nickname=connected&&desired&&requested===desired&&nicks.includes(desired)?desired:'';\n    state(nickname?'Angemeldet als '+nickname:desired?'Rufzeichen-Anmeldung wird bestätigt …':'Chat verbunden · nicht angemeldet');\n  });\n  login.onclick=()=>{\n    const value=normalizeChatName(callsign.value);\n    if(!value){state('Bitte Rufzeichen oder Rufzeichen_Name eingeben (2–20 Zeichen)');callsign.focus();return;}\n    callsign.value=value;store('longmyndChatCallsign',value);store('longmyndChatAutomatic',automatic.checked?'on':'off');desired=value;\n    if(connected)register();else{state('Chat wird verbunden …');socket.connect();}\n  };\n  logout.onclick=()=>{desired='';nickname='';requested='';if(connected)register();else state('Nicht angemeldet');};\n  form.addEventListener('submit',event=>{\n    event.preventDefault();const text=input.value.trim();if(!text||pending)return;\n    if(!connected||!socket.connected||!nickname){openSettings();return;}\n    if(text.length>500){state('Bitte höchstens 500 Zeichen senden');return;}\n    pending={text,time:Date.now(),timer:null};\n    pending.timer=setTimeout(()=>{if(!pending)return;pending=null;state('Senden nicht bestätigt · Entwurf bleibt erhalten; vor erneutem Senden den Chat prüfen');},10000);\n    state('Nachricht wird gesendet …');\n    // Never buffer or automatically replay a public chat message after disconnection.\n    socket.volatile.emit('message',{message:text});\n  });\n  if(window.ResizeObserver)new ResizeObserver(()=>{if(following&&!panel.hidden){updating=true;followAfterLayout(interaction);}}).observe(history);\n  window.addEventListener('pagehide',()=>{alive=false;if(pending)clearTimeout(pending.timer);socket.disconnect();});\n  state('BATC-Chat wird verbunden …');socket.connect();\n})();\n"
 
 TUNING_JS = "(() => {\n  'use strict';\n  const mode=document.getElementById('controlMode'),state=document.getElementById('tuneState'),dialog=document.getElementById('tuneDialog');\n  const title=document.getElementById('tuneTitle'),frequency=document.getElementById('tuneFrequency'),rate=document.getElementById('tuneRate');\n  const submit=document.getElementById('tuneSubmit'),form=document.getElementById('tuneForm');\n  let token=null,selected=0,tuners=[],pending=[false,false];\n  const report=message=>{state.textContent=message;document.getElementById('tuneDialogState').textContent=message;};\n  let previewMessage='', previousMessage='';\n  function preview(channel){\n    if(!controller.enabled)return;\n    clearPreview();\n    previousMessage=state.textContent;\n    previewMessage='RX '+(channel+1)+' · Signalauswahl …';\n    state.textContent=previewMessage;\n  }\n  function clearPreview(){\n    if(previewMessage&&state.textContent===previewMessage)state.textContent=previousMessage;\n    previewMessage='';\n  }\n  const targets = [null, null];\n  function showTuning(channel, target) {\n    targets[channel] = target;\n    const gear=document.getElementById('settingsGear'),busy=targets.some(Boolean);\n    gear.classList.toggle('tuning-lock',busy);gear.setAttribute('aria-busy',String(busy));\n  }\n\n  function updateTuners(values) {\n    tuners = values || [];\n    targets.forEach((target, channel) => {\n      const tuner = tuners[channel];\n      if (!target || target.acceptedAt === null) return;\n      if (tuner?.locked === false) target.sawUnlock = true;\n      // Give the receiver time to replace the status from before the tune.\n      if (tuner?.locked === true && (target.sawUnlock || performance.now() - target.acceptedAt >= 1500)) {\n        showTuning(channel, null);\n      }\n    });\n  }\n\n  const controller={enabled:false,updateTuners,manual,tune,preview,clearPreview};\n  window.LongmyndControl=controller;\n  const open=()=>{if(dialog.open)return;if(dialog.showModal)dialog.showModal();else dialog.setAttribute('open','');};\n  document.getElementById('tuneClose').onclick=()=>{if(dialog.close)dialog.close();else dialog.removeAttribute('open');};\n  function manual(channel,khz,symbolrate){\n    if(!controller.enabled){report('Zuschaueransicht · Bedienung ist nicht freigegeben');return;}\n    selected=channel;title.textContent='RX '+(channel+1)+' abstimmen';\n    frequency.value=(Number(khz)||Number(tuners[channel]?.frequency_khz)||10491538)/1000;\n    rate.value=Number(symbolrate)||Number(tuners[channel]?.symbolrate_ksps)||333;\n    submit.disabled=pending[channel];open();frequency.focus();\n  }\n  async function tune(channel,khz,symbolrate){\n    if(!controller.enabled||pending[channel])return false;\n    if(![0,1].includes(channel)||!Number.isInteger(khz)||!Number.isInteger(symbolrate)||khz<10490500||khz>10499500||symbolrate<33||symbolrate>27500){report('Bitte Frequenz in MHz und gültige Symbolrate eingeben');return false;}\n    const target = {acceptedAt: null, sawUnlock: false};\n    showTuning(channel, target);\n    pending[channel]=true;if(selected===channel)submit.disabled=true;\n    report('RX '+(channel+1)+': '+(khz/1000).toFixed(3)+' MHz / '+symbolrate+' kS/s wird angefordert …');\n    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),6000);\n    try{\n      const response=await fetch('api/tune/'+channel,{method:'POST',headers:{'Content-Type':'application/json','X-Control-Token':token},body:JSON.stringify({frequency_khz:khz,symbolrate_ksps:symbolrate}),signal:abort.signal});\n      const result=await response.json();if(response.status===403)await window.LongmyndAccounts?.refresh();if(!response.ok||result.accepted!==true)throw Error(result.error||'Abstimmen nicht bestätigt');\n      target.acceptedAt = performance.now();\n      report('RX '+(channel+1)+': '+(khz/1000).toFixed(3)+' MHz / '+symbolrate+' kS/s angefordert · Video wird neu gepuffert');return true;\n    }catch(error){\n      if (targets[channel] === target) showTuning(channel, null);\n      report(error.name==='AbortError'?'Abstimmen nicht bestätigt · Empfang vor erneutem Versuch prüfen':error.message);return false;}\n    finally{clearTimeout(timer);pending[channel]=false;if(selected===channel)submit.disabled=false;}\n  }\n  form.addEventListener('submit',async event=>{\n    event.preventDefault();const mhz=Number(frequency.value.trim().replace(',','.')),khz=Math.round(mhz*1000),symbolrate=Number(rate.value);\n    if(!Number.isFinite(mhz)||Math.abs(mhz*1000-khz)>.0001){report('Frequenz bitte in MHz mit höchstens drei Nachkommastellen eingeben');return;}\n    if(await tune(selected,khz,symbolrate)){if(dialog.close)dialog.close();else dialog.removeAttribute('open');}\n  });\n  controller.setSession = data => {\n    controller.enabled = Boolean(data?.enabled && data?.token);\n    token = controller.enabled ? data.token : null;\n    if (!controller.enabled) targets.forEach((_, channel) => showTuning(channel, null));\n    if (data?.channels) controller.updateTuners(data.channels);\n    mode.textContent = data?.user ? (data.role === 'admin' ? 'Chef · ' : 'Angemeldet · ') + data.user : 'Zuschaueransicht';\n    report(controller.enabled ? 'Signal im Spektrum wählen · Rechtsklick oder Halten für manuelle Eingabe' : 'Login für Spektrumsteuerung');\n  };\n})();\n"
 
-ACCOUNTS_JS = "(() => {\n  'use strict';\n  const byId = id => document.getElementById(id);\n  const login = byId('accountLogin');\n  const logout = byId('accountLogout');\n  const scanToggle = byId('scanToggle');\n  const manage = byId('accountManage');\n  const passwordButton=byId('accountPassword'),passwordDialog=byId('passwordDialog'),passwordForm=byId('passwordForm'),passwordFeedback=byId('passwordFeedback');\n  const loginDialog = byId('loginDialog');\n  const usersDialog = byId('usersDialog');\n  const loginForm = byId('loginForm');\n  const usersForm = byId('usersForm');\n  const feedback = byId('accountFeedback');\n  const loginFeedback = byId('loginFeedback');\n  const usersFeedback = byId('usersFeedback');\n  let session = null;\n\n  async function request(path, payload) {\n    const options = {cache: 'no-store'};\n    if (payload !== undefined) {\n      options.method = 'POST';\n      options.headers = {'Content-Type': 'application/json'};\n      if (session?.token) options.headers['X-Control-Token'] = session.token;\n      options.body = JSON.stringify(payload);\n    }\n    const response = await fetch(path, options);\n    const result = await response.json();\n    if (!response.ok) throw Error(result.error || 'Anfrage fehlgeschlagen.');\n    return result;\n  }\n\n  function showSession(data) {\n    session = data;\n    scanToggle.hidden = !data?.enabled;\n    login.hidden = Boolean(data?.user);\n    logout.hidden = !data?.user;\n    passwordButton.hidden = !data?.user;\n    manage.hidden = data?.role !== 'admin';\n    window.LongmyndViewers?.setSession(data);\n    window.LongmyndControl.setSession(data);\n  }\n\n  async function refresh() {\n    try {\n      showSession(await request('api/control'));\n    } catch (error) {\n      showSession(null);\n      feedback.textContent = error.message;\n    }\n  }\n\n  scanToggle.onclick = async () => {\n    scanToggle.disabled = true;\n    try {\n      await request('api/scan', {enabled: scanToggle.dataset.automatic !== 'true'});\n    } catch (error) {\n      feedback.textContent = error.message;\n    } finally {\n      scanToggle.disabled = false;\n    }\n  };\n\n  login.onclick = () => {\n    loginFeedback.textContent = '';\n    loginDialog.showModal();\n  };\n  byId('loginClose').onclick = () => loginDialog.close();\n  loginForm.onsubmit = async event => {\n    event.preventDefault();\n    const button = byId('loginSubmit');\n    button.disabled = true;\n    loginFeedback.textContent = 'Anmeldung läuft …';\n    try {\n      await request('api/login', {name: byId('loginName').value, password: byId('loginPassword').value});\n      await refresh();\n      if (session?.user) {\n        feedback.textContent = '';\n        loginDialog.close();\n      } else {\n        loginFeedback.textContent = 'Anmeldung konnte nicht bestätigt werden.';\n      }\n    } catch (error) {\n      loginFeedback.textContent = error.message;\n    } finally {\n      byId('loginPassword').value = '';\n      button.disabled = false;\n    }\n  };\n\n  logout.onclick = async () => {\n    logout.disabled = true;\n    try {\n      await request('api/logout', {});\n      showSession(null);\n      feedback.textContent = 'Abgemeldet.';\n    } catch (error) {\n      feedback.textContent = error.message;\n    } finally {\n      logout.disabled = false;\n    }\n  };\n\n  passwordButton.onclick=()=>{\n    passwordForm.reset();passwordFeedback.textContent='';passwordDialog.showModal();byId('passwordCurrent').focus();\n  };\n  byId('passwordClose').onclick=()=>passwordDialog.close();\n  passwordDialog.addEventListener('close',()=>{passwordForm.reset();passwordFeedback.textContent='';});\n  passwordForm.onsubmit=async event=>{\n    event.preventDefault();\n    const current=byId('passwordCurrent').value,next=byId('passwordNew').value,repeat=byId('passwordRepeat').value;\n    if(next.length<8||next.length>128){passwordFeedback.textContent='Das neue Passwort braucht 8 bis 128 Zeichen.';return;}\n    if(next!==repeat){passwordFeedback.textContent='Die neuen Passwörter stimmen nicht überein.';return;}\n    const button=byId('passwordSave');button.disabled=true;passwordFeedback.textContent='Passwort wird geändert …';\n    try{\n      await request('api/password',{current_password:current,new_password:next,new_password_repeat:repeat});\n      passwordForm.reset();passwordFeedback.textContent='Passwort geändert. Andere Anmeldungen dieses Kontos wurden beendet.';\n      await refresh();\n    }catch(error){passwordFeedback.textContent=error.message;}\n    finally{button.disabled=false;}\n  };\n\n  function editUser(user) {\n    byId('userName').value = user?.name || '';\n    byId('userName').readOnly = Boolean(user);\n    byId('userPassword').value = '';\n    byId('userPassword').required = !user;\n    byId('userActive').checked = user ? Boolean(user.active) : true;\n    byId('userPassword').placeholder = user ? 'Leer lassen, um das Passwort zu behalten' : '';\n  }\n\n  async function listUsers() {\n    const data = await request('api/users');\n    const list = byId('userList');\n    list.replaceChildren();\n    for (const user of data.users) {\n      const row = document.createElement('li');\n      row.textContent = user.name + (user.role === 'admin' ? ' · Chef' : user.active ? ' · aktiv ' : ' · gesperrt ');\n      if (user.role !== 'admin') {\n        const button = document.createElement('button');\n        button.type = 'button';\n        button.textContent = 'Bearbeiten';\n        button.onclick = () => editUser(user);\n        row.append(button);\n      }\n      list.append(row);\n    }\n  }\n\n  manage.onclick = async () => {\n    editUser(null);\n    byId('userList').replaceChildren();\n    usersFeedback.textContent = 'Konten werden geladen …';\n    usersDialog.showModal();\n    try {\n      await listUsers();\n      usersFeedback.textContent = '';\n    } catch (error) {\n      usersFeedback.textContent = error.message;\n    }\n  };\n  byId('usersClose').onclick = () => usersDialog.close();\n  byId('userNew').onclick = () => editUser(null);\n  usersForm.onsubmit = async event => {\n    event.preventDefault();\n    const button = byId('userSave');\n    button.disabled = true;\n    try {\n      await request('api/users', {\n        name: byId('userName').value,\n        password: byId('userPassword').value,\n        active: byId('userActive').checked,\n        create: !byId('userName').readOnly\n      });\n      editUser(null);\n      await listUsers();\n      usersFeedback.textContent = 'Konto gespeichert.';\n    } catch (error) {\n      usersFeedback.textContent = error.message;\n    } finally {\n      button.disabled = false;\n    }\n  };\n\n  window.LongmyndAccounts = {refresh};\n  refresh();\n})();\n"
+ACCOUNTS_JS = "(() => {\n  'use strict';\n  const byId = id => document.getElementById(id);\n  const login = byId('accountLogin');\n  const logout = byId('accountLogout');\n  const scanToggle = byId('scanToggle');\n  const manage = byId('accountManage');\n  const passwordButton=byId('accountPassword'),passwordDialog=byId('passwordDialog'),passwordForm=byId('passwordForm'),passwordFeedback=byId('passwordFeedback');\n  const loginDialog = byId('loginDialog');\n  const usersDialog = byId('usersDialog');\n  const loginForm = byId('loginForm');\n  const usersForm = byId('usersForm');\n  const feedback = byId('accountFeedback');\n  const loginFeedback = byId('loginFeedback');\n  const usersFeedback = byId('usersFeedback');\n  let session = null;\n\n  async function request(path, payload) {\n    const options = {cache: 'no-store'};\n    if (payload !== undefined) {\n      options.method = 'POST';\n      options.headers = {'Content-Type': 'application/json'};\n      if (session?.token) options.headers['X-Control-Token'] = session.token;\n      options.body = JSON.stringify(payload);\n    }\n    const response = await fetch(path, options);\n    const result = await response.json();\n    if (!response.ok) throw Error(result.error || 'Anfrage fehlgeschlagen.');\n    return result;\n  }\n\n  function showSession(data) {\n    session = data;\n    scanToggle.hidden = !data?.enabled;\n    login.hidden = Boolean(data?.user);\n    logout.hidden = !data?.user;\n    passwordButton.hidden = !data?.user;\n    manage.hidden = data?.role !== 'admin';\n    window.LongmyndViewers?.setSession(data);\n    window.LongmyndControl.setSession(data);\n  }\n\n  async function refresh() {\n    try {\n      showSession(await request('api/control'));\n    } catch (error) {\n      showSession(null);\n      feedback.textContent = error.message;\n    }\n  }\n\n  scanToggle.onclick = async () => {\n    scanToggle.disabled = true;\n    try {\n      await request('api/scan', {enabled: scanToggle.dataset.automatic !== 'true'});\n    } catch (error) {\n      feedback.textContent = error.message;\n    } finally {\n      scanToggle.disabled = false;\n    }\n  };\n\n  login.onclick = () => {\n    loginFeedback.textContent = '';\n    loginDialog.showModal();\n  };\n  byId('loginClose').onclick = () => loginDialog.close();\n  loginForm.onsubmit = async event => {\n    event.preventDefault();\n    const button = byId('loginSubmit');\n    button.disabled = true;\n    loginFeedback.textContent = 'Anmeldung läuft …';\n    try {\n      await request('api/login', {name: byId('loginName').value, password: byId('loginPassword').value});\n      await refresh();\n      if (session?.user) {\n        feedback.textContent = '';\n        loginDialog.close();\n      } else {\n        loginFeedback.textContent = 'Anmeldung konnte nicht bestätigt werden.';\n      }\n    } catch (error) {\n      loginFeedback.textContent = error.message;\n    } finally {\n      byId('loginPassword').value = '';\n      button.disabled = false;\n    }\n  };\n\n  logout.onclick = async () => {\n    logout.disabled = true;\n    try {\n      await request('api/logout', {});\n      showSession(null);\n      feedback.textContent = 'Abgemeldet.';\n    } catch (error) {\n      feedback.textContent = error.message;\n    } finally {\n      logout.disabled = false;\n    }\n  };\n\n  passwordButton.onclick=()=>{\n    passwordForm.reset();passwordFeedback.textContent='';passwordDialog.showModal();byId('passwordCurrent').focus();\n  };\n  byId('passwordClose').onclick=()=>passwordDialog.close();\n  passwordDialog.addEventListener('close',()=>{passwordForm.reset();passwordFeedback.textContent='';});\n  passwordForm.onsubmit=async event=>{\n    event.preventDefault();\n    const current=byId('passwordCurrent').value,next=byId('passwordNew').value,repeat=byId('passwordRepeat').value;\n    if(next.length<8||next.length>128){passwordFeedback.textContent='Das neue Passwort braucht 8 bis 128 Zeichen.';return;}\n    if(next!==repeat){passwordFeedback.textContent='Die neuen Passwörter stimmen nicht überein.';return;}\n    const button=byId('passwordSave');button.disabled=true;passwordFeedback.textContent='Passwort wird geändert …';\n    try{\n      await request('api/password',{current_password:current,new_password:next,new_password_repeat:repeat});\n      passwordForm.reset();passwordFeedback.textContent='Passwort geändert. Andere Anmeldungen dieses Kontos wurden beendet.';\n      await refresh();\n    }catch(error){passwordFeedback.textContent=error.message;}\n    finally{button.disabled=false;}\n  };\n\n  function editUser(user) {\n    byId('userFormTitle').textContent = user ? 'Konto bearbeiten' : 'Neues Konto';\n    byId('userSave').textContent = user ? 'Speichern' : 'Konto anlegen';\n    for (const row of byId('userList').children)\n      row.setAttribute('aria-current', String(Boolean(user) && row.dataset.name === user.name));\n    byId('userName').value = user?.name || '';\n    byId('userName').readOnly = Boolean(user);\n    byId('userPassword').value = '';\n    byId('userPassword').required = !user;\n    byId('userActive').checked = user ? Boolean(user.active) : true;\n    byId('userPassword').placeholder = user ? 'Leer lassen, um das Passwort zu behalten' : '';\n  }\n\n  async function listUsers() {\n    const data = await request('api/users');\n    const list = byId('userList');\n    list.replaceChildren();\n    for (const user of data.users) {\n      const row = document.createElement('li');\n      row.className = 'users-row';\n      row.dataset.name = user.name;\n      row.toggleAttribute('data-locked', !user.active);\n      const details = document.createElement('div'), name = document.createElement('strong'), status = document.createElement('small');\n      name.textContent = user.name;\n      status.textContent = user.role === 'admin' ? 'Chef' : user.active ? 'Aktiv' : 'Gesperrt';\n      details.append(name, status);\n      row.append(details);\n      if (user.role !== 'admin') {\n        const button = document.createElement('button');\n        button.type = 'button';\n        button.textContent = 'Bearbeiten';\n        button.setAttribute('aria-label', user.name + ' bearbeiten');\n        button.onclick = () => {editUser(user);byId('userPassword').focus();};\n        row.append(button);\n      }\n      list.append(row);\n    }\n  }\n\n  manage.onclick = async () => {\n    editUser(null);\n    byId('userList').replaceChildren();\n    usersFeedback.textContent = 'Konten werden geladen …';\n    usersDialog.showModal();\n    try {\n      await listUsers();\n      usersFeedback.textContent = '';\n    } catch (error) {\n      usersFeedback.textContent = error.message;\n    }\n  };\n  byId('usersClose').onclick = () => usersDialog.close();\n  byId('userNew').onclick = () => {editUser(null);byId('userName').focus();};\n  usersForm.onsubmit = async event => {\n    event.preventDefault();\n    const button = byId('userSave');\n    button.disabled = true;\n    try {\n      await request('api/users', {\n        name: byId('userName').value,\n        password: byId('userPassword').value,\n        active: byId('userActive').checked,\n        create: !byId('userName').readOnly\n      });\n      editUser(null);\n      await listUsers();\n      usersFeedback.textContent = 'Konto gespeichert.';\n    } catch (error) {\n      usersFeedback.textContent = error.message;\n    } finally {\n      button.disabled = false;\n    }\n  };\n\n  window.LongmyndAccounts = {refresh};\n  refresh();\n})();\n"
 
 PAGE = '''<!doctype html>
 <html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -113,8 +113,32 @@ body.video-only .channel{min-height:0}
 body.video-only .picture{height:100%;border-radius:0}
 body.video-only video{height:100%;max-height:none;aspect-ratio:auto;object-fit:contain}
 @media(orientation:portrait){body.video-only .channels{grid-template-rows:repeat(2,minmax(0,1fr))}}
-.online-viewers{margin-top:10px;padding-top:9px;border-top:1px solid #385541;font-size:13px}
-.online-viewers p{margin:6px 0}.online-viewers ul{list-style:none;margin:6px 0;padding:0}.online-viewers li{padding:3px 0;color:#b9d7c2}.online-viewers small{color:#91af9a;font-size:11px}
+
+.online-viewers{margin:10px 0;padding:10px;border:1px solid #385541;border-radius:12px;background:#0c1610;color:#c4e8c9;font-size:13px}
+.online-viewers header,.online-viewers li,.online-guests{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.online-viewers header span,.online-viewers small{color:#b0c9b6;font-size:12px}
+.online-viewers ul{list-style:none;margin:6px 0;padding:0;max-height:135px;overflow:auto}
+.online-viewers li,.online-guests{padding:3px 0;font-family:ui-monospace,Consolas,monospace}
+.online-viewers li span:first-child{color:#f0d378;min-width:0;overflow-wrap:anywhere}
+.online-viewers li span:last-child,.online-guests span:last-child{text-align:right}
+.online-guests{border-top:1px solid #34503c;margin:0;padding-top:7px}
+.online-viewers small{display:block;margin-top:5px}.online-viewers small:empty{display:none}
+#usersDialog{box-sizing:border-box;width:min(690px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border-radius:16px;padding:clamp(12px,4vw,22px)}
+.users-heading,.users-row,.users-actions,.users-list-heading{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.users-heading h2{margin:0}.users-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.users-card{min-width:0;background:#0c1610;border:1px solid #385541;border-radius:12px;padding:12px}
+.users-card h3{font-size:14px;font-weight:600;margin:0;color:#d8efdf}
+#userList{list-style:none;margin:8px 0 0;padding:0;max-height:290px;overflow:auto}
+.users-row{padding:8px 0;border-top:1px solid #294233}.users-row>div{min-width:0}
+.users-row strong,.users-row small{display:block;overflow-wrap:anywhere}
+.users-row small{color:#a6c3ae;margin-top:3px}.users-row[data-locked] small{color:#eab387}
+.users-row[aria-current="true"] strong{color:#f0d378}
+#usersForm label:not(.users-active){display:grid;gap:5px}
+#usersForm input:not([type="checkbox"]){box-sizing:border-box;width:100%;min-width:0;margin:0}
+#usersForm input[readonly]{opacity:.8}
+#usersFeedback{margin:10px 0 0;min-height:1.2em;color:#b6d9bf}
+@media(max-width:550px){.users-layout{grid-template-columns:1fr}#userList{max-height:170px}}
+
 
 /* Coordinates follow the contained picture, excluding letterbox and pillarbox bars. */
 .picture .badge{top:calc(var(--video-top,0px) + var(--overlay-gap,8px));left:calc(var(--video-left,0px) + var(--overlay-gap,8px));max-width:calc(var(--video-width,100%) - 64px * var(--overlay-scale,1));font-size:calc(13px * var(--overlay-scale,1));padding:calc(4px * var(--overlay-scale,1)) calc(8px * var(--overlay-scale,1))}
@@ -128,27 +152,64 @@ body.video-only video{height:100%;max-height:none;aspect-ratio:auto;object-fit:c
 #loginForm input{display:block;width:100%;min-width:0;margin:0}
 #loginFeedback:empty{display:none}
 #passwordDialog input{display:block;width:100%;margin-top:6px}
+
+body:not(.video-only) .picture{border-radius:12px;box-shadow:0 0 0 1px #52735b}
+#spectrumPanel,#chatPanel{border:1px solid #52735b;border-radius:12px;background:#101914}
+#spectrumPanel{position:relative}
+#spectrumPanel .spectrum-caption{position:absolute;top:5px;right:7px;z-index:1;padding:0;max-width:calc(100% - 14px);opacity:.14;transition:opacity .12s ease}
+#spectrumPanel .spectrum-caption:hover,#spectrumPanel .spectrum-caption:focus-within{opacity:1}
+@media(hover:none){#spectrumPanel .spectrum-caption{opacity:.38}}
+#spectrumSource{max-width:100%;padding:3px 5px;font-size:11px}
+#spectrum{border-radius:11px}
+#chatPanel{padding:6px 8px}
+.chat-roster{display:flex;align-items:baseline;gap:8px;padding:1px 0 5px;margin-bottom:4px;border-bottom:1px solid #34503c;font:12px/1.5 ui-monospace,monospace}
+.chat-roster-label{color:#b0c9b6;flex:none}
+.chat-roster-call{color:#d3ef83}
+#chatRosterNames{display:flex;flex:1;flex-wrap:wrap;column-gap:.55em;min-width:0;color:#ffde2d}
+.chat-roster-entry{max-width:100%;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){#spectrumPanel .spectrum-caption{transition:none}}
+
+.section-divider,.channels::after{background:#16221a;border-radius:999px;pointer-events:none}
+.section-divider{flex:0 0 7px;margin-block:2px;min-width:0}
+.divider-top,.divider-chat{flex-basis:4px}
+#spectrumPanel,#chatPanel{margin-top:0}
+.channels::after{content:"";position:absolute;inset:0 auto;left:50%;width:7px;transform:translateX(-50%)}
+@media(orientation:portrait){
+ .channels::after{inset:50% 0 auto;width:auto;height:7px;transform:translateY(-50%)}
+}
+#spectrumPanel[hidden]+.divider-spectrum,#chatPanel[hidden]+.divider-chat,
+body.video-only .section-divider,body.video-only .channels::after{display:none}
 </style><main><div id="globalSettings" hidden>
 <div class="view-tools"><button id="accountLogin" type="button">Login</button><button id="accountLogout" type="button" hidden>Abmelden</button><button id="accountPassword" type="button" hidden>Passwort ändern</button><button id="accountManage" type="button" hidden>Nutzer verwalten</button><button id="toggleData" type="button" aria-pressed="true" title="Empfangsdaten im Video ein-/ausblenden">Daten</button><button id="toggleSpectrum" type="button" aria-pressed="true">Spektrum</button><button id="toggleChat" type="button" aria-pressed="true">Chat</button><button id="chatSettings" type="button">Chat-Anmeldung</button></div>
-<section id="onlineViewers" class="online-viewers" aria-label="Aktuelle Web-Zuschauer" hidden><strong>Aktuell online</strong><p id="onlineGuests">Gäste: …</p><ul id="onlineUsers"></ul><small id="onlineViewerState" role="status">Wird beim Öffnen aktualisiert.</small></section>
+<section id="onlineViewers" class="online-viewers" data-audience-layout="chat" aria-labelledby="onlineTitle" hidden>
+<header><strong id="onlineTitle">Aktuell online</strong><span id="onlineCount"></span></header>
+<ul id="onlineUsers"></ul><p class="online-guests"><span>Gäste</span><span id="onlineGuests">…</span></p>
+<small id="onlineViewerState" role="status">Wird beim Öffnen aktualisiert.</small>
+</section>
 <div class="settings-info"><span id="controlMode" class="state">Zuschaueransicht</span><span id="scanState" class="state" role="status">Scan wird geprüft …</span></div>
 <button id="scanToggle" type="button" hidden>Automatik starten</button><output id="tuneState" class="tune-feedback" role="status"></output>
 <p id="accountFeedback" role="status"></p>
 </div>
+<div class="section-divider divider-top" aria-hidden="true"></div>
 <div class="channels">
 <section class="channel" aria-label="Empfänger 1"><div class="picture"><video id="video0" controls playsinline muted autoplay></video><span id="badge0" class="badge">M RX 1</span><span id="volume0" class="volume-toast" hidden role="status"></span><span id="state0" class="state video-state" role="status">Stream wird vorbereitet …</span>
 </div></section>
 <section class="channel" aria-label="Empfänger 2"><div class="picture"><video id="video1" controls playsinline muted autoplay></video><span id="badge1" class="badge" style="color:#ffc669">M RX 2</span><span id="volume1" class="volume-toast" hidden role="status"></span><span id="state1" class="state video-state" role="status">Stream wird vorbereitet …</span>
 </div></section>
 <div class="rx-settings" id="rxSettings"><button id="settingsGear" class="rx-gear" type="button" aria-label="Einstellungen öffnen" aria-expanded="false" aria-controls="settingsMenu">⚙</button><div id="settingsMenu" class="rx-menu" aria-label="Einstellungen" hidden>
-<div class="settings-heading"><span>Einstellungen</span><small>V53</small></div><div class="global-slot"></div></div></div>
+<div class="settings-heading"><span>Einstellungen</span><small>V54.1</small></div><div class="global-slot"></div></div></div>
 </div>
+<div class="section-divider divider-video" aria-hidden="true"></div>
 <section id="spectrumPanel" aria-label="QO-100 Live-Spektrum">
-<div class="spectrum-caption"><label for="spectrumSource">Spektrumquelle</label><select id="spectrumSource"><option value="batc">BATC / AMSAT-UK</option><option value="rtl">Lokal · RTL-SDR</option></select></div>
+<div class="spectrum-caption"><select id="spectrumSource" aria-label="Spektrumquelle"><option value="batc">BATC</option><option value="rtl">LOKAL</option></select></div>
 <canvas id="spectrum" tabindex="0" role="img" aria-label="QO-100 Spektrum. Mausrad oder zwei Finger zum Zoomen, Ziehen zum Verschieben, Doppelklick für das Gesamtband."></canvas>
 
 </section>
+<div class="section-divider divider-spectrum" aria-hidden="true"></div>
 <section id="chatPanel" aria-label="BATC QO-100 Chat">
+<div id="chatRoster" class="chat-roster" role="region" aria-label="Beim BATC-Chat angemeldet" hidden>
+<span class="chat-roster-label">Online</span><span id="chatRosterNames"></span>
+</div>
 <div id="chatHistory" class="chat-history" tabindex="0" aria-label="Chatverlauf">BATC-Chat wird verbunden …</div>
 <form id="chatForm" class="chat-entry"><input id="chatInput" type="text" maxlength="500" autocomplete="off" aria-label="Chatnachricht" placeholder="Zum Schreiben über Chat-Anmeldung anmelden"><button id="chatSend" type="submit" disabled>Senden</button></form>
 </section>
@@ -157,7 +218,7 @@ body.video-only video{height:100%;max-height:none;aspect-ratio:auto;object-fit:c
 <label>Symbolrate in kS/s<input id="tuneRate" type="number" min="33" max="27500" step="1" required placeholder="333"></label>
 <output id="tuneDialogState" role="status"></output><div class="dialog-actions"><button id="tuneSubmit" type="submit">Abstimmen</button><button id="tuneClose" type="button">Schließen</button></div></form></dialog>
 <dialog id="chatDialog" aria-labelledby="chatDialogTitle"><h2 id="chatDialogTitle">BATC-Chat-Anmeldung</h2>
-<label>Rufzeichen für den Chat<input id="chatCallsign" type="text" maxlength="20" autocomplete="off" placeholder="z. B. DL2GHM"></label>
+<label>Rufzeichen für den Chat<input id="chatCallsign" type="text" maxlength="20" autocomplete="off" placeholder="z. B. DL2GHM_Martin"></label>
 <label><input id="chatAutomatic" type="checkbox">Beim Öffnen der Seite im Chat anmelden</label>
 <output id="chatConnection" role="status">Nicht angemeldet</output>
 <div class="dialog-actions"><button id="chatLogin" type="button">Anmelden</button><button id="chatLogout" type="button" disabled>Abmelden</button><button id="chatClose" type="button">Schließen</button></div>
@@ -179,19 +240,24 @@ body.video-only video{height:100%;max-height:none;aspect-ratio:auto;object-fit:c
 <label>Neues Passwort wiederholen<input id="passwordRepeat" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
 <p id="passwordFeedback" role="status"></p><div class="dialog-actions"><button id="passwordSave" type="submit">Speichern</button><button id="passwordClose" type="button">Schließen</button></div>
 </form></dialog>
-<dialog id="usersDialog">
-<h2>Nutzer verwalten</h2>
+<dialog id="usersDialog" aria-labelledby="usersTitle">
+<div class="users-heading"><h2 id="usersTitle">Nutzerverwaltung</h2><button id="usersClose" type="button">Schließen</button></div>
+<div class="users-layout">
+<section class="users-card" aria-labelledby="usersListTitle">
+<div class="users-list-heading"><h3 id="usersListTitle">Konten</h3><button id="userNew" type="button">Neues Konto</button></div>
 <ul id="userList"></ul>
-<form id="usersForm">
-<label>Benutzername <input id="userName" maxlength="32" required></label>
-<label>Passwort <input id="userPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128"></label>
-<label><input id="userActive" type="checkbox" checked> Konto aktiv</label>
-<p id="usersFeedback" role="status"></p>
-<button id="userSave">Speichern</button>
-<button id="userNew" type="button">Neues Konto</button>
-<button id="usersClose" type="button">Schließen</button>
+</section>
+<form id="usersForm" class="users-card" aria-labelledby="userFormTitle">
+<h3 id="userFormTitle">Neues Konto</h3>
+<label>Benutzername<input id="userName" maxlength="32" required></label>
+<label>Passwort<input id="userPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128"></label>
+<label class="users-active"><input id="userActive" type="checkbox" checked> Konto aktiv</label>
+<div class="users-actions"><button id="userSave" type="submit">Konto anlegen</button></div>
 </form>
+</div>
+<p id="usersFeedback" role="status"></p>
 </dialog>
+<div class="section-divider divider-chat" aria-hidden="true"></div>
 </main><script src="hls.min.js"></script><script>
 let videoDataVisible=true;
 try{videoDataVisible=localStorage.getItem('longmyndWebDataVisible')!=='off';}catch(_){}
@@ -313,13 +379,13 @@ document.addEventListener('pointermove',event=>{
 document.documentElement.addEventListener('pointerleave',()=>{lastSettingsPointer=null;updateGearOpacity();});
 window.addEventListener('resize',closeRxMenu);
 document.addEventListener('fullscreenchange',placeSettings);
-const onlineViewers=document.getElementById('onlineViewers'),onlineUsers=document.getElementById('onlineUsers'),onlineGuests=document.getElementById('onlineGuests'),onlineViewerState=document.getElementById('onlineViewerState');
+const onlineViewers=document.getElementById('onlineViewers'),onlineUsers=document.getElementById('onlineUsers'),onlineCount=document.getElementById('onlineCount'),onlineGuests=document.getElementById('onlineGuests'),onlineViewerState=document.getElementById('onlineViewerState');
 let viewersAdmin=false,viewersGeneration=0,viewersBusy=false,viewersLast=0;
 window.LongmyndViewers={setSession(data){
  const admin=data?.role==='admin';
  if(admin!==viewersAdmin){viewersGeneration++;viewersLast=0;}
  viewersAdmin=admin;onlineViewers.hidden=!admin;
- if(!admin){onlineUsers.replaceChildren();onlineGuests.textContent='';onlineViewerState.textContent='';}
+ if(!admin){onlineUsers.replaceChildren();onlineCount.textContent='';onlineGuests.textContent='…';onlineViewerState.textContent='';}
  else if(openRxMenu)refreshViewers(true);
 }};
 async function refreshViewers(force=false){
@@ -332,12 +398,16 @@ async function refreshViewers(force=false){
   if(response.status===403){window.LongmyndViewers.setSession(null);return;}
   if(!response.ok)throw Error('status');const data=await response.json();
   if(!viewersAdmin||generation!==viewersGeneration)return;
-  onlineGuests.textContent='Gäste: '+data.guests;onlineUsers.replaceChildren();
+  onlineCount.textContent=data.total+' online';
+  onlineGuests.textContent=data.web_guests+' Web · '+data.android_guests+' Android';
+  onlineUsers.replaceChildren();
   for(const user of data.users){
-   const row=document.createElement('li');row.textContent=user.name+(user.role==='admin'?' · Chef':'')+(user.connections>1?' · '+user.connections+' Verbindungen':'');onlineUsers.append(row);
+   const row=document.createElement('li'),name=document.createElement('span'),platform=document.createElement('span');
+   name.textContent=user.name;
+   platform.textContent=user.web&&user.android?'Web · Android':user.android?'Android':'Web';
+   row.append(name,platform);onlineUsers.append(row);
   }
-  if(!data.users.length){const row=document.createElement('li');row.textContent='Keine angemeldeten Benutzer aktiv';onlineUsers.append(row);}
-  onlineViewerState.textContent=data.total+' aktive Browser · Inaktive Verbindungen nach '+data.active_seconds+' s entfernt';
+  onlineViewerState.textContent='';
  }catch(_){if(viewersAdmin&&generation===viewersGeneration)onlineViewerState.textContent='Online-Anzeige vorübergehend nicht erreichbar';}
  finally{clearTimeout(timer);viewersBusy=false;}
 }
@@ -480,6 +550,11 @@ function start(channel,source){
  }else{channel.failed=true;state.textContent='Dieser Browser unterstützt die Wiedergabe nicht';}
 }
 let stopped=false;
+function receiverModeLabel(scan){
+ if(scan?.owner)return scan.mode;
+ if(!scan?.enabled||!scan.automatic)return 'M';
+ return scan.mode==='M'?'A (pausiert)':'A';
+}
 async function refresh(){
  try{
   const response=await fetch('api/streams',{cache:'no-store',headers:{'X-Longmynd-Viewer':'1'}});if(!response.ok)throw Error('status');const data=await response.json();
@@ -495,13 +570,13 @@ async function refresh(){
    const channel=channels[index];if(!channel)return;
    const badge=document.getElementById('badge'+index);
    if(badge){
-    const parts=[(data.scan?.mode || 'M')+' RX '+(index+1)];if(status.service)parts.push(status.service);
+    const parts=[receiverModeLabel(data.scan)+' RX '+(index+1)];if(status.service)parts.push(status.service);
     if(status.frequency_khz)parts.push((status.frequency_khz/1000).toFixed(3)+' MHz');
     if(status.symbolrate_ksps)parts.push('SR '+status.symbolrate_ksps);
     if(status.mer_db!==null&&status.mer_db!==undefined)parts.push('MER '+Number(status.mer_db).toFixed(1)+' dB');
     parts.push(status.locked&&Number.isFinite(status.margin_db)?'D '+status.margin_db.toFixed(1)+' dB':'D —');
     badge.textContent=parts.join(' · ');
-    badge.title='D: rechnerische Empfangsreserve gegenüber der Referenzschwelle für Modulation/FEC';
+    badge.title=[data.scan?.text,'D: rechnerische Empfangsreserve gegenüber der Referenzschwelle für Modulation/FEC'].filter(Boolean).join(' · ');
    }
    if(channel.url!==status.stream_url){reset(channel);channel.url=status.stream_url;channel.retries=0;}
    if(status.video_codec==='vvc'){
@@ -698,7 +773,7 @@ class OnlineViewers:
         self.entries = {key: entry for key, entry in self.entries.items()
                         if now-entry['seen'] < self.timeout}
 
-    def touch(self, visitor, user, now=None):
+    def touch(self, visitor, user, now=None, platform='web'):
         if not visitor:
             return
         now = time.monotonic() if now is None else now
@@ -707,28 +782,53 @@ class OnlineViewers:
             if visitor not in self.entries and len(self.entries) >= self.limit:
                 self.entries.pop(min(self.entries, key=lambda key: self.entries[key]['seen']))
             self.entries[visitor] = dict(seen=now, name=user['name'] if user else None,
-                                         role=user['role'] if user else None)
+                                         role=user['role'] if user else None, platform=platform)
+
+    def leave(self, visitor):
+        with self.lock:
+            self.entries.pop(visitor, None)
 
     def snapshot(self, now=None):
         now = time.monotonic() if now is None else now
         with self.lock:
             self.prune(now)
-            users, guests = {}, 0
+            users = {}
+            guests = {'web': 0, 'android': 0}
             for entry in self.entries.values():
+                platform = entry['platform']
                 if entry['name'] is None:
-                    guests += 1
-                else:
-                    row = users.setdefault(entry['name'], dict(name=entry['name'], role=entry['role'], connections=0))
-                    row['connections'] += 1
-            return dict(users=sorted(users.values(), key=lambda row: row['name']),
-                        guests=guests, total=len(self.entries), active_seconds=self.timeout)
+                    guests[platform] += 1
+                    continue
+                row = users.setdefault(entry['name'].casefold(), dict(
+                    name=entry['name'], role=entry['role'], connections=0, web=0, android=0))
+                row[platform] += 1
+                row['connections'] += 1
+            guest_count = sum(guests.values())
+            return dict(users=sorted(users.values(), key=lambda row: row['name'].casefold()),
+                        guests=guest_count, web_guests=guests['web'], android_guests=guests['android'],
+                        total=guest_count + len(users), active_seconds=self.timeout)
 
 
-def tune_receiver(server, channel, frequency, rate, automatic=False):
+def set_relay_scan_control(server, enabled, expected_revision=None):
+    payload = dict(actor='web', enabled=enabled)
+    if expected_revision is not None:
+        payload['expected_revision'] = expected_revision
+    raw = json.dumps(payload).encode()
+    request = urllib.request.Request(server.relay+'/api/scan-control', data=raw,
+                                     headers={'Content-Type': 'application/json'})
+    with server.control_opener.open(request, timeout=4) as response:
+        return json.load(response)
+
+
+def tune_receiver(server, channel, frequency, rate, automatic=False, revision=None):
     raw = json.dumps(dict(frequency_khz=frequency, symbolrate_ksps=rate)).encode()
     headers = {'Content-Type': 'application/json'}
     if automatic:
         headers['X-Longmynd-Auto-Scan'] = '1'
+        if revision is not None:
+            headers['X-Longmynd-Scan-Revision'] = revision
+    else:
+        headers['X-Longmynd-Manual'] = '1'
     request = urllib.request.Request(server.relay+'/api/tune/'+str(channel), data=raw, headers=headers)
     with server.control_opener.open(request, timeout=4) as response:
         result = response.read(4097)
@@ -754,6 +854,9 @@ class AutoScan(threading.Thread):
         self.retry_at = [0, 0]
         self.message = 'Scan ausgeschaltet'
         self.was_running = False
+        self.scan_revision = None
+        self.scan_source = None
+        self.last_browser_poll = float('-inf')
 
     def presence(self, identity=None, manual=False):
         with self.lock:
@@ -770,12 +873,20 @@ class AutoScan(threading.Thread):
             self.controllers.pop(identity, None)
 
     def set_auto(self, identity, enabled):
-        with self.lock:
-            self.presence(identity)
-            self.auto_with_users = enabled
+        if enabled and not self.enabled:
+            raise ValueError('Web-Automatik ist auf dem Pi ausgeschaltet.')
+        self.last_browser_poll = time.monotonic()
+        control = set_relay_scan_control(self.server, enabled)
+        self.poller.scan_control = control
 
     def snapshot(self):
         with self.lock:
+            control = self.poller.scan_control
+            if control is not None:
+                owner = control['owner']
+                return dict(active=owner == 'web' and self.message.startswith('Scan läuft'),
+                            text=self.message, automatic=owner == 'web' and self.enabled, enabled=self.enabled,
+                            mode='M' if owner == 'manual' else 'A', owner=owner)
             return dict(active=self.message.startswith('Scan läuft'), text=self.message,
                         automatic=not self.controllers or self.auto_with_users, enabled=self.enabled,
                         mode='A' if self.enabled and (not self.controllers or self.auto_with_users) and not self.poller.native_active else 'M')
@@ -794,6 +905,12 @@ class AutoScan(threading.Thread):
     def beacon(signal):
         return abs(signal['frequency_khz']-10491550) < 100
 
+    def scan_spectrum(self):
+        local = self.server.rtl_spectrum.snapshot()
+        if local['online']:
+            return local
+        return self.spectrum.snapshot()
+
     def tick(self, now):
         with self.lock:
             was_running = self.was_running
@@ -806,19 +923,39 @@ class AutoScan(threading.Thread):
             if receivers is None or now-stamp >= 4 or self.poller.native_active is None:
                 self.message = 'Scan wartet auf den Relay-Status'
                 return
-            if self.poller.native_active:
-                self.message = 'Scan pausiert · Android / externer Client verbunden'
-                return
-            if self.controllers and not self.auto_with_users:
-                self.message = 'Scan pausiert · angemeldeter Bediener'
-                return
-            if now-self.last_viewer >= 90:
+            control = self.poller.scan_control
+            if control is not None:
+                # Resume server-side scan when nobody is steering from the web.
+                if (control['owner'] == 'manual' and not control['client']
+                        and now-self.last_browser_poll >= 15):
+                    control = set_relay_scan_control(self.server, True, expected_revision=control['revision'])
+                    self.poller.scan_control = control
+                if control['owner'] != 'web':
+                    self.message = ('Android-Automatik übernimmt' if control['owner'] == 'android'
+                                    else 'Manuelle Steuerung')
+                    return
+                if self.scan_revision != control['revision']:
+                    was_running = False
+                    self.scan_revision = control['revision']
+            else:
+                self.scan_revision = None
+                if self.poller.native_active:
+                    self.message = 'Scan pausiert · Android / externer Client verbunden'
+                    return
+                if self.controllers and not self.auto_with_users:
+                    self.message = 'Scan pausiert · angemeldeter Bediener'
+                    return
+            if control is None and now-self.last_viewer >= 90:
                 self.message = 'Scan bereit · keine Zuschauer'
                 return
-            spectrum = self.spectrum.snapshot()
+            spectrum = self.scan_spectrum()
             if not spectrum['online']:
                 self.message = 'Scan wartet auf das Spektrum'
                 return
+            if spectrum['source'] != self.scan_source:
+                self.records.clear()
+                self.scan_source = spectrum['source']
+                was_running = False
             if not was_running:
                 self.slots = [None, None]
                 self.lost = [None, None]
@@ -904,7 +1041,8 @@ class AutoScan(threading.Thread):
                 continue
             try:
                 signal = target.get('measured', target['signal'])
-                tune_receiver(self.server, index, signal['frequency_khz'], signal['symbolrate_ksps'], automatic=True)
+                tune_receiver(self.server, index, signal['frequency_khz'], signal['symbolrate_ksps'],
+                               automatic=True, revision=self.scan_revision)
                 self.slots[index] = target
                 self.lost[index] = None
                 self.pending_until[index] = now+2
@@ -932,6 +1070,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         raw=json.dumps(data,allow_nan=False).encode()
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
+        self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(raw)))
         for cookie in cookies:
             self.send_header('Set-Cookie', cookie)
@@ -1058,6 +1197,28 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return True
         except ValueError:return False
 
+    def android_presence(self, query):
+        if not self.control_origin_valid():
+            self.json_response(403, dict(error='Unzulässiger Ursprung.'))
+            return
+        installation = self.headers.get('X-Longmynd-Installation', '')
+        if not re.fullmatch(r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}', installation):
+            self.json_response(400, dict(error='Ungültige App-Kennung.'))
+            return
+        visitor = 'android:' + installation
+        user = self.server.accounts.session(self.session_id())
+        parameters = parse_qs(query)
+        if parameters.get('active') == ['1']:
+            self.server.viewers.touch(visitor, user, platform='android')
+        else:
+            self.server.viewers.leave(visitor)
+        response = {}
+        if parameters.get('list') == ['1']:
+            authorized = self.request_user()
+            if authorized and authorized['role'] == 'admin':
+                response['viewers'] = self.server.viewers.snapshot()
+        self.json_response(200, response)
+
     def do_GET(self):
         request=urlsplit(self.path)
         path=request.path
@@ -1076,6 +1237,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 return
             self.json_response(200, dict(users=self.server.accounts.list_users()))
             return
+        if path == '/api/android-presence':
+            self.android_presence(request.query)
+            return
         if path == '/api/viewers':
             user = self.request_user() if self.control_origin_valid() else None
             if user is None or user['role'] != 'admin':
@@ -1090,6 +1254,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self.server.scanner.presence(self.scan_identity(user))
                 # Count actual webclients, excluding CLI and health-check requests.
                 if self.headers.get('X-Longmynd-Viewer') == '1':
+                    if user is not None:
+                        self.server.scanner.last_browser_poll = time.monotonic()
                     visitor = self.viewer_id()
                     if visitor is None:
                         visitor = secrets.token_urlsafe(24)
@@ -1140,17 +1306,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if type(frequency) is not int or type(rate) is not int:raise ValueError('integer required')
             if not 10490500<=frequency<=10499500 or not 33<=rate<=27500:raise ValueError('out of range')
         except (ValueError,TypeError,KeyError,OSError):self.json_response(400,dict(error='Frequenz oder Symbolrate ungültig'));return
-        channel=int(match.group(1));lock=self.server.tune_locks[channel]
-        self.server.scanner.presence(self.scan_identity(user), manual=True)
-        if not lock.acquire(blocking=False):self.json_response(409,dict(error='Dieser Kanal wird gerade abgestimmt'));return
+        channel=int(match.group(1))
         try:
             # The local relay intentionally rejects browser Origin headers. This bridge
             # forwards only a validated same-origin request and never copies user headers.
+            self.server.scanner.last_browser_poll = time.monotonic()
             tune_receiver(self.server, channel, frequency, rate)
             self.json_response(200,dict(accepted=True))
             print('Browser: Kanal '+str(channel+1)+' · '+str(frequency)+' kHz / '+str(rate)+' kS/s angefordert',flush=True)
         except (OSError,ValueError,TypeError,AttributeError):self.json_response(502,dict(error='Abstimmen beim Pi nicht bestätigt · Empfangsdienst prüfen'))
-        finally:lock.release()
 
     def do_HEAD(self):self.send_error(405)
     def end_headers(self):
@@ -1164,15 +1328,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if len(args)<2 or str(args[1])!='200':super().log_message(format,*args)
 
 
-def stream_command(source,directory,extended_probe=False,keyframe_segments=True,transcode=False,bake_hd=False):
+# Automatic MPEG-2 video conversion for browser HLS
+def stream_command(source,directory,extended_probe=False,keyframe_segments=True,transcode=False,bake_hd=False,
+                   fallback_field=None, mpeg2=False):
     # keyframe_segments is retained for compatibility; clean segment boundaries are now mandatory.
     probe_duration, probe_size = ('10000000', '5000000') if extended_probe else ('3000000', '1000000')
     video_options = ['-c:v','copy']
     hls_flags = 'delete_segments+temp_file'
-    if transcode or bake_hd:
+    if fallback_field is not None and not mpeg2:
+        video_options = [
+            '-vf',f'field={fallback_field},fps=20,scale=640:360:flags=fast_bilinear,setsar=1',
+            '-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-g','20','-sc_threshold','0',
+        ]
+    elif transcode or bake_hd or mpeg2:
         video_filter = 'fps=25'
         if not bake_hd:
             video_filter += ',scale=854:480:force_original_aspect_ratio=decrease:force_divisible_by=2'
+        if mpeg2:
+            video_filter = 'bwdif=mode=send_frame:deint=interlaced,' + video_filter
         video_options = [
             '-vf',video_filter,
             '-c:v','libx264','-preset','ultrafast','-tune','zerolatency',
@@ -1189,14 +1362,27 @@ def stream_command(source,directory,extended_probe=False,keyframe_segments=True,
             '-hls_segment_filename',str(directory/'segment-%06d.ts'),str(directory/'stream.m3u8')]
 
 
-def relay_ffmpeg_log(pipe, missing_size, vvc_output):
+def relay_ffmpeg_log(pipe, missing_size, vvc_output, source_field, input_video):
     reading_output = False
+    first_input_video = True
     with pipe:
         for line in pipe:
+            if 'Output #0, hls,' in line:
+                reading_output = True
+            if not reading_output and not input_video:
+                video = re.search(r'\sStream #0:\d+.*?: Video:\s+(\w+)', line)
+                if video:
+                    input_video.append(video[1])
             if line.startswith('[info] Output #0, hls,'):
                 reading_output = True
             elif reading_output and re.match(r'^\[info\]\s+Stream #0:0: Video: vvc\b', line):
                 vvc_output.set()
+            elif not reading_output and first_input_video and re.match(r'^\[info\]\s+Stream #0:\d+.*?: Video:', line):
+                first_input_video = False
+                if re.search(r'Video: h264\b', line):
+                    field = re.search(r'\b(top|bottom) first\b', line)
+                    if field:
+                        source_field.append(field[1])
             if 'Could not find codec parameters' in line and 'Video:' in line and 'unspecified size' in line:
                 missing_size.set()
             if '[info]' not in line:
@@ -1210,6 +1396,7 @@ class StatusPoller(threading.Thread):
         self.endpoint=relay.rstrip('/')+'/api/status'
         self.latest=(0,None)
         self.native_active = None
+        self.scan_control = None
         self.finished=threading.Event()
         self.opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -1223,6 +1410,12 @@ class StatusPoller(threading.Thread):
                 if len(data)!=2 or not all(isinstance(channel,dict) for channel in data):raise ValueError('Invalid receiver status')
                 native = payload.get('native_active')
                 self.native_active = native if type(native) is bool else None
+                control = payload.get('scan_control')
+                if (isinstance(control, dict) and control.get('owner') in ('manual', 'web', 'android')
+                        and isinstance(control.get('revision'), str)):
+                    self.scan_control = control
+                else:
+                    self.scan_control = None
                 self.latest=(time.monotonic(),data)
             except (OSError,ValueError,KeyError,TypeError):pass
             self.finished.wait(0.75)
@@ -1267,12 +1460,15 @@ class Channel:
         self.index=index;self.root=root/('rx'+str(index+1));self.root.mkdir()
         self.source=relay.rstrip('/')+'/live/'+str(index)+'.ts'
         self.transcode = transcode
+        self.mpeg2 = False
         self.transcode_a71a = transcode_a71a
         self.session=session;self.generation=0;self.process=None;self.directory=None
         self.started=0;self.retry_at=0;self.restart_at=None;self.failures=0
         self.retired=[];self.receiving=None;self.lost_since=None;self.signature=None
         self.reason='Stream wird vorbereitet …';self.ready_reported=False;self.mer=None;self.margin=None
         self.extended_probe = False
+        self.source_field = []
+        self.fallback_field = None
         self.missing_size = threading.Event()
         self.vvc_output = threading.Event()
         self.playlist_stamp = None
@@ -1307,8 +1503,10 @@ class Channel:
         if not status.get('online') or not status.get('locked'):
             if self.lost_since is None:self.lost_since=now
             if now-self.lost_since>=1.5:
+                self.mpeg2 = False
                 if self.receiving is not False:print('Kanal '+str(self.index+1)+': Empfangs-Lock verloren.',flush=True)
                 self.receiving=False;self.reason='Empfänger sucht ein Signal …';self.restart_at=None
+                self.fallback_field = None
             return
         try:
             current=(int(status['frequency_khz']),int(status['symbolrate_ksps']),str(status.get('service','')).strip())
@@ -1321,7 +1519,9 @@ class Channel:
                 or (format_changed and self.process is not None)):
             cause='Empfangs-Lock wieder da' if recovered else 'Programmwechsel '+str(self.signature)+' → '+str(current)
             print('Kanal '+str(self.index+1)+': '+cause,flush=True)
+            self.mpeg2 = False
             self.restart_at=now+0.7;self.reason='Programmwechsel · Stream wird neu aufgebaut …'
+            self.fallback_field = None
         self.signature=current
 
     def playlist_info(self):
@@ -1333,14 +1533,19 @@ class Channel:
             stamp = (self.generation, playlist.stat().st_mtime_ns)
             if stamp == self.playlist_stamp:
                 return self.playlist_cache
-            duration, segment = 1.0, None
+            duration, segment, positive_length = 1.0, None, False
             for line in playlist.read_text(encoding='utf-8').splitlines():
                 if line.startswith('#EXT-X-TARGETDURATION:'):
                     value = float(line.split(':', 1)[1])
                     if math.isfinite(value) and 0 < value <= 300:
                         duration = value
+                elif line.startswith('#EXTINF:'):
+                    length = float(line.split(':', 1)[1].split(',', 1)[0])
+                    positive_length = math.isfinite(length) and length > 0
                 elif re.fullmatch(r'segment-[0-9]+[.]ts', line):
-                    segment = self.directory/line
+                    if positive_length:
+                        segment = self.directory/line
+                    positive_length = False
             self.playlist_stamp = stamp
             self.playlist_cache = duration, segment
             return self.playlist_cache
@@ -1385,6 +1590,8 @@ class Channel:
                 except (ValueError, TypeError, AttributeError):
                     detected = None
                 if detected is not None:
+                    if detected[0][0] == 'mpeg2video' and not self.mpeg2:
+                        self.input_video.append('mpeg2video')
                     if self.format_signature is None:
                         self.format_signature = detected
                     elif detected == self.format_signature:
@@ -1445,20 +1652,24 @@ class Channel:
         self.format_probe_at = now
         self.missing_size = threading.Event()
         self.vvc_output = threading.Event()
+        self.source_field = []
+        self.input_video = []
         bake_hd = self.bake_hd(self.signature)
         self.process = subprocess.Popen(
             stream_command(self.source, self.directory, self.extended_probe,
-                           transcode=self.transcode, bake_hd=bake_hd),
+                           transcode=self.transcode, bake_hd=bake_hd, fallback_field=self.fallback_field, mpeg2=self.mpeg2),
             stderr=subprocess.PIPE, text=True, errors='replace',
         )
-        threading.Thread(target=relay_ffmpeg_log, args=(self.process.stderr, self.missing_size, self.vvc_output), daemon=True).start()
+        threading.Thread(target=relay_ffmpeg_log,
+                         args=(self.process.stderr, self.missing_size, self.vvc_output, self.source_field, self.input_video),
+                         daemon=True).start()
         self.started=now;self.reason='Neues Video wird gepuffert …';self.ready_reported=False
         print('Kanal '+str(self.index+1)+': Stream '+str(self.generation)+' gestartet, FFmpeg PID '+str(self.process.pid),flush=True)
         if bake_hd:
             print(f'Kanal {self.index + 1}: A71A · H.264 mit 25 Bildern/s', flush=True)
 
     def age(self):
-        if self.directory is None:return None
+        if self.directory is None or self.playlist_info()[1] is None:return None
         try:return max(0,time.time()-(self.directory/'stream.m3u8').stat().st_mtime)
         except FileNotFoundError:return None
 
@@ -1473,11 +1684,34 @@ class Channel:
             self.extended_probe = False
         if self.process is not None:
             self.check_media_format(now)
+            if (self.input_video and not self.transcode and not self.bake_hd(self.signature)
+                    and self.lost_since is None):
+                mpeg2 = self.input_video[-1] == 'mpeg2video'
+                if mpeg2 != self.mpeg2:
+                    self.mpeg2 = mpeg2
+                    self.retire(now)
+                    self.restart_at = None
+                    self.start_stream(now)
+                    if mpeg2:
+                        self.reason = 'MPEG-2-Video wird für den Browser umgewandelt …'
+                        print(f'Kanal {self.index+1}: MPEG-2-Video → H.264.', flush=True)
+                    return
             if self.restart_at is not None:
                 return
             age=self.age()
             target_duration, _ = self.playlist_info()
             ended=self.process.poll() is not None
+            if (age is None and (now-self.started >= 20 or (ended and self.extended_probe))
+                    and self.receiving is True and self.lost_since is None
+                    and self.source_field and self.fallback_field is None
+                    and not self.transcode and not self.bake_hd(self.signature)):
+                self.fallback_field = self.source_field[0]
+                self.extended_probe = True
+                self.retire(now)
+                self.start_stream(now)
+                self.reason = 'Browser-Video wird neu codiert …'
+                print(f'Kanal {self.index+1}: Kein HLS-Segment aus H.264-Zeilensprungvideo · 360p-Fallback.', flush=True)
+                return
             if not self.extended_probe and (self.missing_size.is_set() or (age is None and ended)):
                 self.retire(now)
                 self.extended_probe = True
@@ -1539,7 +1773,7 @@ def main():
         try:
             home_chef_net = ipaddress.IPv4Network(args.home_chef_net)
         except ValueError:
-            parser.error('Bitte eine Netzadresse mit Präfix angeben, z. B. 10.0.0.0/24.')
+            parser.error('Bitte eine Netzadresse mit Präfix angeben, z. B. 192.168.1.0/24.')
         private_networks = ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')
         if not any(home_chef_net.subnet_of(ipaddress.IPv4Network(net)) for net in private_networks):
             parser.error('Chef-Freigabe ist für private IPv4-Netze vorgesehen.')
@@ -1598,7 +1832,7 @@ def main():
             scanner = AutoScan(server, poller, spectrum, args.auto_scan)
             server.scanner = scanner
             scanner.start()
-            print('Longmynd Webclient V53',flush=True)
+            print('Longmynd Webclient V54.1',flush=True)
             print('Zuschauen als Gast · Empfängersteuerung nach Anmeldung', flush=True)
             if home_chef_net is not None:
                 print(f'Chef-Freigabe im Heimnetz {home_chef_net}', flush=True)

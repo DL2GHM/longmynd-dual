@@ -37,9 +37,5 @@ final class VideoLayoutModel {
     static int selection(int fullscreen,int preferred,boolean composing){
         return fullscreen>=0?fullscreen+1:composing?1:preferred;
     }
-    static int playbackSelection(int displayed,int preferred,boolean composing){
-        // Both audio channels stay active during chat when K2 belonged to the previous view.
-        return composing&&preferred!=1?0:displayed;
-    }
     static float scale(float pictureWidth,float density){return Math.max(.65f,Math.min(1.35f,pictureWidth/(480*density)));}
 }

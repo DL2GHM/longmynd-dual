@@ -25,12 +25,12 @@ if (P/'res').exists(): shutil.copytree(P/'res', W/'res', dirs_exist_ok=True)
 run(B/'aapt2','compile','--dir',W/'res','-o',W/'resources.zip')
 manifest=W/'AndroidManifest.xml';manifest.write_text((P/'AndroidManifest.xml').read_text().replace('<manifest ', '<manifest package="de.dl2ghm.longmyndmobil" ',1))
 run(B/'aapt2','link','-I',A,'--manifest',manifest,'--java',W/'gen','--custom-package','org.videolan',
- '--min-sdk-version','26','--target-sdk-version','35','--version-code','39','--version-name','0.1.0-beta.39','-o',W/'base.apk',W/'resources.zip')
+ '--min-sdk-version','26','--target-sdk-version','35','--version-code','51','--version-name','0.1.0-beta.51','-o',W/'base.apk',W/'resources.zip')
 sources=[*P.rglob('*.java'),*(W/'gen').rglob('*.java')]
 compiler=[J/'javac'] if (J/'javac').exists() else [J/'java','com.sun.tools.javac.Main']
 # Some runtime JDKs omit ct.sym; preserve Java 17 bytecode in that case.
 platform_flags=['--release','17'] if (args.jdk/'lib/ct.sym').exists() else ['-source','17','-target','17']
-run(*compiler,'-encoding','UTF-8',*platform_flags,'-classpath',str(A)+':'+str(VLC_CLASSES),'-d',W/'classes',*sources)
+run(*compiler,'-encoding','UTF-8',*platform_flags,'-classpath',os.pathsep.join((str(A),str(VLC_CLASSES))),'-d',W/'classes',*sources)
 with zipfile.ZipFile(W/'app-classes.jar','w',zipfile.ZIP_DEFLATED) as z:
  for p in (W/'classes').rglob('*.class'):z.write(p,p.relative_to(W/'classes').as_posix())
 run(J/'java','-cp',B/'lib/d8.jar','com.android.tools.r8.D8','--release','--min-api','26','--lib',A,'--output',W/'dex',W/'app-classes.jar',VLC_CLASSES)
@@ -44,9 +44,9 @@ with zipfile.ZipFile(W/'base.apk','a',zipfile.ZIP_DEFLATED) as z,zipfile.ZipFile
  z.writestr('assets/README-Longmynd.txt',(ROOT/'README.md').read_bytes())
 run(B/'zipalign','-f','-p','4',W/'base.apk',W/'aligned.apk')
 key=args.keystore
-if not key.exists():run(J/'keytool','-genkeypair','-keystore',key,'-storepass','android','-keypass','android','-alias','longmynd-mobile','-dname','CN=Longmynd Mobile Development, O=DL2GHM','-keyalg','RSA','-keysize','2048','-validity','10000')
+if not key.exists():run(J/'keytool','-genkeypair','-keystore',key,'-storepass:env','LONGMYND_KEYSTORE_PASSWORD','-keypass:env','LONGMYND_KEY_PASSWORD','-alias','longmynd-mobile','-dname','CN=Longmynd Mobile Development, O=DL2GHM','-keyalg','RSA','-keysize','2048','-validity','10000')
 out=args.output;out.parent.mkdir(parents=True,exist_ok=True)
-run(J/'java','-jar',B/'lib/apksigner.jar','sign','--ks',key,'--ks-key-alias','longmynd-mobile','--ks-pass','pass:android','--key-pass','pass:android','--out',out,W/'aligned.apk')
+run(J/'java','-jar',B/'lib/apksigner.jar','sign','--ks',key,'--ks-key-alias','longmynd-mobile','--ks-pass','env:LONGMYND_KEYSTORE_PASSWORD','--key-pass','env:LONGMYND_KEY_PASSWORD','--out',out,W/'aligned.apk')
 run(J/'java','-jar',B/'lib/apksigner.jar','verify','--verbose',out)
 run(B/'aapt2','dump','badging',out)
 print('APK:',out,out.stat().st_size,'sha256',hashlib.sha256(out.read_bytes()).hexdigest())

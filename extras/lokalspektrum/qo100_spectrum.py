@@ -13,27 +13,14 @@ from pathlib import Path
 import numpy as np
 from aiohttp import WSMsgType, web
 
-from rtl_spectrum import IF_HZ, Monitor, RtlDisplay
+from beacon_calibration import BeaconCalibration
+from rtl_spectrum import IF_HZ, SCAN_IF_HZ, Monitor, RtlDisplay
 
 BINS = 922
-DISPLAY_GAIN = 1.4
-DISPLAY_KNEE_DB = 13.2
-DISPLAY_TOP_DB = 13.9
 BAND_START = 10_490_500_000
 BAND_WIDTH = 9_000_000
 PROTOCOLS = ("fft", "fft_m0dtslivetune", "fft_fast",
              "fft_ea7kirsatcontroller")
-
-
-def encode_levels(levels):
-    return np.clip(np.rint(9000 + 1250 * levels), 0, 65535).astype(int).tolist()
-
-
-def display_levels(levels):
-    scaled = levels * DISPLAY_GAIN
-    headroom = DISPLAY_TOP_DB - DISPLAY_KNEE_DB
-    above_knee = np.maximum(scaled - DISPLAY_KNEE_DB, 0)
-    return np.minimum(scaled, DISPLAY_KNEE_DB) - headroom * np.expm1(-above_knee / headroom)
 
 
 def estimate_signals(bins):
@@ -87,7 +74,6 @@ class Spectrum:
         self.monitor = Monitor(args.rtl_device, args.rtl_gain)
         self.published = None
         self.latest_bins = []
-        self.latest_signals = []
         self.display_status = {}
         self.error = "Warte auf RTL-SDR …"
         self.clients = set()
@@ -106,9 +92,6 @@ class Spectrum:
         live = self.published is not None and time.monotonic() - self.published < 3
         return {
             "source": "RTL-SDR",
-            "display_gain": DISPLAY_GAIN,
-            "display_knee_db": DISPLAY_KNEE_DB,
-            "display_top_db": DISPLAY_TOP_DB,
             "input_live": live,
             "live": live,
             "center_mhz": 745,
@@ -123,10 +106,13 @@ class Spectrum:
         # Keep the browser on the validated scan grid. Resample the wire data
         # to the bin positions used by Longmynd Mobil and the BATC clients.
         downlink = IF_HZ + 9_750_000_000
+        raw_freq = SCAN_IF_HZ + 9_750_000_000
+        calibration = BeaconCalibration(raw_freq)
         wire_freq = BAND_START + np.arange(1, BINS + 1) * BAND_WIDTH / BINS
-        display = RtlDisplay(downlink)
+        display = RtlDisplay(raw_freq)
         worker = asyncio.create_task(asyncio.to_thread(self.monitor.run))
         previous = None
+        previous_calibration_sample = None
         try:
             while not worker.done():
                 sample = self.monitor.snapshot
@@ -136,17 +122,27 @@ class Spectrum:
                     self.display_status = {}
                     self.error = sample.get("message", "Warte auf neue RTL-Messwerte …")
                     display.reset()
+                    calibration.candidates.clear()
                 elif sample is not previous:
+                    complete = self.monitor.calibration_sample
+                    if (complete is not None and complete is not previous_calibration_sample
+                            and now - complete["updated_at"] < 3):
+                        calibration.update(complete["levels"])
+                        previous_calibration_sample = complete
+                    corrected_axis = raw_freq - (calibration.offset_hz or 0)
                     levels = display.update(sample["levels"], sample["updated_at"])
                     self.display_status = {
-                        "levels": np.round(levels, 2).tolist(),
+                        "levels": np.round(np.interp(downlink, corrected_axis, levels), 2).tolist(),
+                        "calibration_status": calibration.status,
+                        "correction_khz": (None if calibration.offset_hz is None
+                                           else round(-calibration.offset_hz / 1000)),
                         "round_ms": sample["round_ms"],
                         "gain_db": sample["gain_db"],
                     }
-                    wire_levels = np.interp(wire_freq, downlink, levels)
-                    self.latest_signals = estimate_signals(encode_levels(wire_levels))
+                    wire_levels = np.interp(wire_freq, corrected_axis, levels)
+                    bins = np.clip(np.rint(9000 + 1250 * wire_levels), 0, 65535)
                     self.error = None
-                    self.publish(encode_levels(display_levels(wire_levels)), sample["updated_at"])
+                    self.publish(bins.astype(int).tolist(), sample["updated_at"])
                 previous = sample
                 await asyncio.sleep(0.2)
             await worker
@@ -221,7 +217,7 @@ def make_app(args):
             "start_khz": BAND_START // 1000,
             "span_khz": BAND_WIDTH // 1000,
             "bins": bins,
-            "signals": spectrum.latest_signals if status["live"] else [],
+            "signals": estimate_signals(bins),
         }, headers={"Cache-Control": "no-store"})
 
     app.cleanup_ctx.append(start_reader)

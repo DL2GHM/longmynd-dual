@@ -12,6 +12,7 @@ import android.widget.TextView;
 /** Whole visible text rows, while retaining the user's choice to follow the tail. */
 public final class ChatScrollView extends ScrollView {
     private boolean following=true,layingOut=false,touching=false;
+    private int scrollBeforeUpdate=-1;
     private final float baseSize;
     private final int basePadding,baseSpacing;
     private final Runnable settle=this::snapToLine;
@@ -25,6 +26,13 @@ public final class ChatScrollView extends ScrollView {
         return p.getFontMetricsInt(null)+baseSpacing;
     }
     int preferredPadding(){return 2*basePadding;}
+    void updateTranscript(CharSequence transcript){
+        TextView text=(TextView)getChildAt(0);
+        if(scrollBeforeUpdate<0)scrollBeforeUpdate=getScrollY();
+        removeCallbacks(settle);
+        text.setText(transcript);
+        requestLayout();
+    }
     private void fitText(){
         if(!(getChildAt(0) instanceof TextView)||getHeight()<=2*basePadding)return;
         TextView text=(TextView)getChildAt(0);Paint base=new Paint(text.getPaint());base.setTextSize(baseSize);
@@ -53,14 +61,14 @@ public final class ChatScrollView extends ScrollView {
         if(y>=bottom-1)following=true;
     }
     @Override public boolean dispatchTouchEvent(MotionEvent e){
-        if(e.getActionMasked()==MotionEvent.ACTION_DOWN){touching=true;removeCallbacks(settle);}
+        if(e.getActionMasked()==MotionEvent.ACTION_DOWN){touching=true;scrollBeforeUpdate=-1;removeCallbacks(settle);}
         boolean result=super.dispatchTouchEvent(e);
         if(e.getActionMasked()==MotionEvent.ACTION_UP||e.getActionMasked()==MotionEvent.ACTION_CANCEL){touching=false;removeCallbacks(settle);postDelayed(settle,150);}
         return result;
     }
     @Override protected void onScrollChanged(int x,int y,int oldX,int oldY){
         super.onScrollChanged(x,y,oldX,oldY);
-        if(!layingOut){
+        if(!layingOut&&scrollBeforeUpdate<0){
             View child=getChildAt(0);
             int bottom=child==null?0:Math.max(0,child.getHeight()-getHeight()+getPaddingTop()+getPaddingBottom());
             following=y>=bottom-1;
@@ -72,7 +80,11 @@ public final class ChatScrollView extends ScrollView {
         try{
             super.onLayout(changed,left,top,right,bottom);fitText();
             if(following){View child=getChildAt(0);if(child!=null)scrollTo(0,Math.max(0,child.getHeight()-getHeight()+getPaddingTop()+getPaddingBottom()));}
-            else if(!touching){removeCallbacks(settle);postDelayed(settle,150);}
+            else{
+                if(scrollBeforeUpdate>=0&&!touching)scrollTo(0,scrollBeforeUpdate);
+                if(!touching){removeCallbacks(settle);postDelayed(settle,150);}
+            }
+            scrollBeforeUpdate=-1;
         }finally{layingOut=false;}
     }
     @Override protected void onDetachedFromWindow(){removeCallbacks(settle);super.onDetachedFromWindow();}

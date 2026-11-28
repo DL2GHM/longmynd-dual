@@ -30,16 +30,6 @@ const startMHz = 10490.5;
 const stopMHz = 10499.5;
 const minimumUpperDb = 15;
 let levels = [];
-let displayGain = 1;
-let displayKnee = null;
-let displayTop = null;
-
-function displayLevel(db) {
-  const scaled = db * displayGain;
-  if (displayKnee === null || displayTop === null || scaled <= displayKnee) return scaled;
-  const headroom = displayTop - displayKnee;
-  return displayKnee - headroom * Math.expm1(-(scaled - displayKnee) / headroom);
-}
 
 function draw() {
   const w = canvas.clientWidth;
@@ -49,10 +39,9 @@ function draw() {
   canvas.height = Math.round(h * ratio);
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   const left = 38, right = w - 16, top = 18, bottom = h - 42;
-  const limit = Math.max(minimumUpperDb, 3 * Math.ceil((displayLevel(Math.max(...levels)) + 1) / 3));
+  const limit = Math.max(minimumUpperDb, 3 * Math.ceil((Math.max(...levels) + 1) / 3));
   const px = fraction => left + fraction * (right - left);
-  const py = db => {
-    const level = displayLevel(db);
+  const py = level => {
     const position = level < 0
       ? spaceBelowZero * (1 + Math.max(-negativeRangeDb, level) / negativeRangeDb)
       : spaceBelowZero + (1 - spaceBelowZero) * level / limit;
@@ -62,8 +51,7 @@ function draw() {
   ctx.strokeStyle = "#293e32";
   ctx.fillStyle = "#b2c9ba";
   ctx.textAlign = "right";
-  const tickLimit = Math.min(limit, displayKnee ?? limit) / displayGain;
-  for (let db = 0; db <= tickLimit; db += 3) {
+  for (let db = 0; db <= limit; db += 3) {
     const y = py(db);
     ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
     ctx.fillText(db, left - 7, y + 4);
@@ -100,12 +88,12 @@ async function refresh() {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     levels = data.levels ?? [];
-    displayGain = data.display_gain ?? 1;
-    displayKnee = data.display_knee_db ?? null;
-    displayTop = data.display_top_db ?? null;
     if (data.live && levels.length) {
       statusLine.textContent = "Live · RTL-SDR · Vollscan " + number.format(data.round_ms / 1000)
-        + " s · Gain " + number.format(data.gain_db) + " dB";
+        + " s · Gain " + number.format(data.gain_db) + " dB"
+        + " · " + data.calibration_status
+        + (data.correction_khz == null ? "" : " · "
+           + (data.correction_khz > 0 ? "+" : "") + number.format(data.correction_khz) + " kHz");
     } else {
       statusLine.textContent = data.message;
     }

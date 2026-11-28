@@ -5,6 +5,8 @@ import asyncio
 import ipaddress
 import json
 import logging
+import re
+import secrets
 from pathlib import Path
 import socket
 import time
@@ -35,6 +37,67 @@ class Relay:
         self.spectrum=Spectrum()
         self.native_seen = float('-inf')
         self.native_streams = set()
+        self.scan_control = dict(owner='manual', client='', revision=secrets.token_hex(16))
+        self.shared_control_used = False
+        self.android_control_seen = 0.0
+
+    def select_scan_control(self, owner, client=''):
+        self.shared_control_used = True
+        self.scan_control = dict(owner=owner, client=client, revision=secrets.token_hex(16))
+        self.android_control_seen = time.monotonic() if client else 0.0
+        return self.scan_control
+
+    def refresh_android_priority(self, client=''):
+        current = self.scan_control
+        if not current['client']:
+            return
+        now = time.monotonic()
+        if now - self.android_control_seen >= 20:
+            self.select_scan_control('web')
+        elif client == current['client']:
+            self.android_control_seen = now
+
+    async def set_scan_control(self, request):
+        if request.headers.get('Origin'):
+            raise web.HTTPForbidden(text='Native app or local scanner only')
+        if request.content_type != 'application/json':
+            raise web.HTTPUnsupportedMediaType()
+        try:
+            payload = await request.json()
+            actor, enabled = payload['actor'], payload['enabled']
+            client = payload.get('client', '')
+            if type(enabled) is not bool or actor not in ('web', 'android'):
+                raise ValueError()
+            if actor == 'web':
+                if self.external_client(request):
+                    raise web.HTTPForbidden(text='Local web scanner only')
+                client = ''
+            elif not isinstance(client, str) or not re.fullmatch(r'[0-9a-f-]{36}', client):
+                raise ValueError()
+        except (KeyError, TypeError, ValueError):
+            raise web.HTTPBadRequest(text='Invalid scan control command')
+        self.refresh_android_priority()
+        if actor == 'web' and self.scan_control['client'] and 'expected_revision' not in payload:
+            raise web.HTTPConflict(text='Android controls the receivers')
+        if 'expected_revision' in payload:
+            expected = payload['expected_revision']
+            if not isinstance(expected, str) or not re.fullmatch(r'[0-9a-f]{32}', expected):
+                raise web.HTTPBadRequest(text='Invalid conditional scan command')
+            current = self.scan_control
+            if actor == 'web':
+                # The unattended Pi scanner may claim only unowned manual control.
+                permitted = (enabled and current['owner'] == 'manual' and not current['client']) or (
+                    not enabled and current['owner'] == 'web')
+            elif enabled:
+                permitted = current['owner'] in ('manual', 'web') and current['client'] in ('', client)
+            else:
+                permitted = current['owner'] in ('android', 'manual') and current['client'] == client
+            if current['revision'] != expected or not permitted:
+                return web.json_response(current, headers={'Cache-Control': 'no-store'})
+            if not enabled and actor == 'android':
+                return web.json_response(self.select_scan_control('web'), headers={'Cache-Control': 'no-store'})
+        state = self.select_scan_control(actor if enabled else 'manual', client)
+        return web.json_response(state, headers={'Cache-Control': 'no-store'})
 
     def native_active(self):
         return bool(self.native_streams) or time.monotonic() - self.native_seen < 8
@@ -110,6 +173,7 @@ class Relay:
                 queue.put_nowait(None)
 
     async def status(self,request):
+        self.refresh_android_priority(request.headers.get('X-Longmynd-Scan-Client', ''))
         if self.external_client(request):
             self.native_seen = time.monotonic()
         channels=[];now=time.monotonic()
@@ -124,14 +188,14 @@ class Relay:
                 margin_db=link_margin(rx,fresh),modcod=rx.get('modcod'),
                 service=ts.get('service_name','') if locked else '',
                 provider=ts.get('service_provider_name','') if locked else ''))
-        return web.json_response(dict(version=VERSION,channels=channels,native_active=self.native_active()),headers={'Cache-Control':'no-store'})
+        return web.json_response(dict(version=VERSION,channels=channels,native_active=self.native_active(),scan_control=self.scan_control,conditional_scan_control=True),headers={'Cache-Control':'no-store'})
 
     async def spectrum_status(self,request):
         return web.json_response(self.spectrum.snapshot(),headers={'Cache-Control':'no-store'})
 
     async def tune(self,request):
-        automatic = request.headers.get('X-Longmynd-Auto-Scan') == '1'
-        if automatic and self.external_client(request):
+        web_auto = request.headers.get('X-Longmynd-Auto-Scan') == '1'
+        if web_auto and self.external_client(request):
             raise web.HTTPForbidden(text='Local scanner only')
         if self.external_client(request):
             self.native_seen = time.monotonic()
@@ -147,12 +211,37 @@ class Relay:
             freq=sky-9750000
             if not 144000<=freq<=2450000 or not 33<=sr<=27500:raise ValueError()
         except (ValueError,KeyError,TypeError):raise web.HTTPBadRequest(text='Invalid frequency or symbol rate')
+        revision = request.headers.get('X-Longmynd-Scan-Revision')
+        client = request.headers.get('X-Longmynd-Scan-Client', '')
+        self.refresh_android_priority()
+        coordinated = request.headers.get('X-Longmynd-Manual') == '1'
+        if revision is not None:
+            owner = 'web' if web_auto else 'android'
+            expected = dict(owner=owner, client=client, revision=revision)
+        elif web_auto:
+            # An old web client may still run until the first coordinated command.
+            if self.shared_control_used or self.native_active():
+                raise web.HTTPConflict(text='Automatic control changed')
+            expected = self.scan_control
+        elif coordinated:
+            if not client and self.scan_control['client']:
+                raise web.HTTPConflict(text='Android controls the receivers')
+            if client and not re.fullmatch(r'[0-9a-f-]{36}', client):
+                raise web.HTTPBadRequest(text='Invalid scan client')
+            expected = self.select_scan_control('manual', client)
+        else:
+            # Old Android versions send background and manual tunes identically.
+            if self.shared_control_used:
+                raise web.HTTPConflict(text='Client must support shared control')
+            expected = self.scan_control
         try:
             async with self.control_locks[ch]:
-                if automatic and self.native_active():
-                    raise web.HTTPConflict(text='Native client active')
+                if expected != self.scan_control:
+                    raise web.HTTPConflict(text='Control changed')
                 async with connect(f'ws://127.0.0.1:{self.channels[ch]["web_port"]}/',
                         subprotocols=['control'],open_timeout=5,close_timeout=1) as ws:
+                    if expected != self.scan_control:
+                        raise web.HTTPConflict(text='Control changed')
                     await ws.send(f'C{freq},{sr}')
             self.nominal_sr[ch]=sr
             LOG.info('Channel %d tuned: %d kHz, %d kS/s',ch+1,sky,sr)
@@ -184,6 +273,7 @@ class Relay:
 def make_app(relay):
     app=web.Application(client_max_size=2048)
     app.router.add_get('/api/status',relay.status)
+    app.router.add_post('/api/scan-control',relay.set_scan_control)
     app.router.add_get('/api/spectrum',relay.spectrum_status)
     app.router.add_post('/api/tune/{channel:[01]}',relay.tune)
     app.router.add_get('/live/{channel:[01]}.ts',relay.stream)

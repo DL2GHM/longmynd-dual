@@ -12,14 +12,16 @@ public class VideoLayoutModelTest {
         for(int preferred=0;preferred<=2;preferred++){
             int chatVideo=VideoLayoutModel.selection(-1,preferred,true);
             if(chatVideo!=1)throw new AssertionError("typing always shows K1");
-            if(VideoLayoutModel.playbackSelection(chatVideo,preferred,true)!=(preferred==1?1:0))
-                throw new AssertionError("typing keeps the previously active K2 audio");
             int normalVideo=VideoLayoutModel.selection(-1,preferred,false);
             if(normalVideo!=preferred)throw new AssertionError("closing keyboard restores the selected view");
-            if(VideoLayoutModel.playbackSelection(normalVideo,preferred,false)!=preferred)
-                throw new AssertionError("closing keyboard restores the selected audio channels");
         }
-        if(VideoLayoutModel.selection(1,0,true)!=2)throw new AssertionError("fullscreen wins over keyboard and saved mode");
+        for(int fullscreen=0;fullscreen<2;fullscreen++){
+            for(int preferred=0;preferred<=2;preferred++){
+                int fullscreenVideo=VideoLayoutModel.selection(fullscreen,preferred,true);
+                if(fullscreenVideo!=fullscreen+1)
+                    throw new AssertionError("fullscreen shows only the selected receiver");
+                }
+        }
         near(VideoLayoutModel.portraitVideoHeight(700,400,new float[]{16f/9,16f/9},45),450);
         near(VideoLayoutModel.portraitVideoHeight(400,400,new float[]{16f/9,16f/9},45),355);
         near(VideoLayoutModel.portraitVideoHeight(700,400,new float[]{16f/9},45),225);

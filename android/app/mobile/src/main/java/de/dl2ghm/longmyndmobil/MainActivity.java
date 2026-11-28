@@ -39,7 +39,12 @@ public class MainActivity extends Activity {
     View videoDivider,videoEndDivider,spectrumEndDivider,chatDivider,topDivider,bottomDivider;
     boolean framedFullscreen=false;
     ChatScrollView chatScroll;
-    FrameLayout chatFrame;
+    ScrollView chatRosterScroll;
+    TextView chatRoster;
+    private static final java.util.regex.Pattern ROSTER_CALL =
+        java.util.regex.Pattern.compile("^([A-Z0-9/]+)(?=[_ ]|$)(.*)$",java.util.regex.Pattern.CASE_INSENSITIVE);
+    LinearLayout chatFrame;
+    View chatRosterDivider;
     TextView chatMessages,chatConnection;
     EditText chatInput,chatCallsign;
     CheckBox chatAutomatic;
@@ -50,7 +55,7 @@ public class MainActivity extends Activity {
     final java.util.LinkedHashMap<String,CharSequence> chatLines=new java.util.LinkedHashMap<>();
     final FrameLayout[] panels=new FrameLayout[2];
     final TextView[] badges=new TextView[2],volumeHints=new TextView[2];
-    final int[] volumes={100,100};
+    final int[] volumes={0,0};
     boolean statusVisible=true,diagnosticsVisible=false;int viewMode=0;
     int fullscreenChannel=-1; // Temporary overlay; normal view preferences are never changed.
     Button statusButton,spectrumButton,audioButton,viewButton;
@@ -68,10 +73,25 @@ public class MainActivity extends Activity {
     volatile String spectrumAddress="";
     volatile int spectrumGeneration;
     volatile String base="";volatile int generation=0;volatile boolean connected=false;
-    volatile boolean foreground=false;boolean mixMuted=false;boolean relayOnline=false;
-    volatile boolean automatic=true;volatile AutoScanController scan=new AutoScanController();
+    volatile boolean foreground=false;boolean mixMuted=false;volatile boolean relayOnline=false;
+    volatile boolean automatic=false;
+    String controlClient;
+    volatile String scanRevision="";
+    String scanOwner="manual";
+    volatile int controlChange;
+    volatile boolean controlPending;
+    boolean startupScanPending=true;
+    boolean closing;
+    CheckBox automaticToggle;
+    volatile AutoScanController scan=new AutoScanController();
     FrameLayout screen;LinearLayout root;Button gear;PopupWindow settingsPopup;
     TextView scanLabel;int popupNaturalHeight=0,popupX=-1,popupY=-1,popupW=-1,popupH=-1;float popupScale=0;
+    final ScheduledExecutorService viewerNetwork=Executors.newSingleThreadScheduledExecutor();
+    ViewerClient viewerClient;
+    volatile String viewerServer="";
+    volatile boolean viewerMenuOpen;
+    LinearLayout viewerRows;
+    TextView viewerCount;
     final ExecutorService tuningNetwork=Executors.newSingleThreadExecutor();
     final android.graphics.RectF[] picture={new android.graphics.RectF(),new android.graphics.RectF()};
     final boolean[] wasLocked=new boolean[2];
@@ -112,7 +132,7 @@ public class MainActivity extends Activity {
         boolean normal=fullscreenChannel<0;
         if(topDivider!=null)topDivider.setVisibility(normal?View.VISIBLE:View.GONE);
         if(bottomDivider!=null)bottomDivider.setVisibility(normal?View.VISIBLE:View.GONE);
-        boolean both=panels[0].getVisibility()==View.VISIBLE&&panels[1].getVisibility()==View.VISIBLE;
+        boolean both=videoVisible[0]&&videoVisible[1];
         videoDivider.setVisibility(normal&&both?View.VISIBLE:View.GONE);
         boolean wide=videoArea.getOrientation()==LinearLayout.HORIZONTAL;
         linearSize(videoDivider,wide?dp(7):-1,wide?-1:dp(7),0);
@@ -121,7 +141,17 @@ public class MainActivity extends Activity {
         spectrumEndDivider.setVisibility(normal&&showSpectrum&&showChat?View.VISIBLE:View.GONE);
     }
     @Override public void onCreate(Bundle b){
-        super.onCreate(b);vlc=new LibVLC(this,new ArrayList<>(Arrays.asList("--network-caching=700","--no-video-title-show")));
+        super.onCreate(b);
+        String installationId=getPreferences(0).getString("viewerInstallation", "");
+        if(installationId.isEmpty()){
+            installationId=java.util.UUID.randomUUID().toString();
+            getPreferences(0).edit().putString("viewerInstallation",installationId).apply();
+        }
+        controlClient=java.util.UUID.randomUUID().toString();
+        viewerClient=new ViewerClient(installationId);
+        viewerServer=getPreferences(0).getString("viewerServer","");
+        viewerNetwork.scheduleWithFixedDelay(this::pollViewers,0,8,TimeUnit.SECONDS);
+        vlc=new LibVLC(this,new ArrayList<>(Arrays.asList("--network-caching=700","--no-video-title-show")));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN|WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         if(android.os.Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
@@ -130,12 +160,11 @@ public class MainActivity extends Activity {
         statusVisible=getPreferences(0).getBoolean("status",true);
         diagnosticsVisible=getPreferences(0).getBoolean("diagnostics",false);
         mixMuted=getPreferences(0).getBoolean("mixMuted",false);
-        for(int ch=0;ch<2;ch++)volumes[ch]=Math.max(0,Math.min(100,getPreferences(0).getInt("volume"+ch,50)));
         screen=new FrameLayout(this);screen.setBackgroundColor(BG);
         root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(BG);root.setPadding(dp(4),dp(4),dp(4),dp(4));root.setFocusableInTouchMode(true);
         screen.addView(root,new FrameLayout.LayoutParams(-1,-1));
         // These controls live only on the separate configuration page.
-        address=field(getPreferences(0).getString("server","http://raspberrypi.local:8090"));
+        address=field(getPreferences(0).getString("server",""));address.setHint("http://PI-IP:8090");
         address.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
         connection=label("Verbindung wird aufgebaut");
         hardware=new CheckBox(this);hardware.setText("Hardware-Decodierung (aus = Software)");hardware.setTextColor(GREEN);
@@ -151,7 +180,7 @@ public class MainActivity extends Activity {
         spectrumBlock=new LinearLayout(this);spectrumBlock.setOrientation(1);roundedCard(spectrumBlock,Color.rgb(10,22,16),true,dp(2));root.addView(spectrumBlock);
         spectrumStatus=label("BATC / AMSAT-UK"); // detailed state is on configuration page
         spectrum=new SpectrumView(this);spectrum.listener=(channel,frequency,rate,manual)->selectSpectrumSignal(channel,frequency,rate,manual);
-        spectrum.onAutomatic=()->{setAutomatic(true);Toast.makeText(this,"Automatik eingeschaltet",Toast.LENGTH_SHORT).show();};
+        spectrum.onAutomatic=()->requestAutomatic(true,null);
         spectrum.onAdvance=()->advanceStations();
         spectrum.onSource=this::chooseSpectrumSource;
         spectrumBlock.addView(spectrum,new LinearLayout.LayoutParams(-1,dp(spectrumHeight())));
@@ -195,10 +224,25 @@ public class MainActivity extends Activity {
         network.scheduleWithFixedDelay(()->pollStatus(),0,1,TimeUnit.SECONDS);
         network.scheduleWithFixedDelay(()->pollSpectrum(),0,350,TimeUnit.MILLISECONDS);
     }
+    static String normalizedChatNickname(String input) {
+        String nickname = input.trim();
+        if (nickname.length() < 2 || nickname.length() > 20) return "";
+        int separator = nickname.indexOf('_');
+        if (separator < 0) {
+            String callsign = nickname.toUpperCase(Locale.ROOT);
+            return callsign.matches("[A-Z0-9][A-Z0-9/ -]{1,19}") ? callsign : "";
+        }
+        String callsign = nickname.substring(0, separator).toUpperCase(Locale.ROOT);
+        String name = nickname.substring(separator + 1);
+        if (!callsign.matches("[A-Z0-9][A-Z0-9/-]{1,19}")
+                || !name.matches("[A-Za-z0-9][A-Za-z0-9-]*")) return "";
+        return callsign + "_" + name;
+    }
+
     void buildChat(LinearLayout root){
-        chatCallsign=field(getPreferences(0).getString("chatCallsign",""));chatCallsign.setHint("z. B. DL2GHM");
+        chatCallsign=field(getPreferences(0).getString("chatCallsign",""));chatCallsign.setHint("z. B. DL2GHM_Martin");
         chatCallsign.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(20)});
-        chatCallsign.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        chatCallsign.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         chatCallsign.addTextChangedListener(new android.text.TextWatcher(){
             public void beforeTextChanged(CharSequence t,int st,int count,int after){}
             public void onTextChanged(CharSequence t,int st,int before,int count){getPreferences(0).edit().putString("chatCallsign",t.toString().trim()).apply();}
@@ -210,14 +254,45 @@ public class MainActivity extends Activity {
         chatConnection=label("Chat wird verbunden …");chatLogin=button("Jetzt anmelden");
         chatLogin.setOnClickListener(v->{
             if(!chatNickname.isEmpty()){chat.login("");return;}
-            String nickname=chatCallsign.getText().toString().trim().toUpperCase(Locale.ROOT);
-            if(!nickname.matches("[A-Z0-9][A-Z0-9/ -]{1,19}")){Toast.makeText(this,"Bitte ein Rufzeichen eingeben (2–20 Zeichen)",Toast.LENGTH_LONG).show();return;}
+            String nickname=normalizedChatNickname(chatCallsign.getText().toString());
+            if(nickname.isEmpty()){Toast.makeText(this,"Bitte ein Rufzeichen eingeben (2–20 Zeichen)",Toast.LENGTH_LONG).show();return;}
             chatCallsign.setText(nickname);chat.login(nickname);chat.start();
         });
         chatBlock=new LinearLayout(this);chatBlock.setOrientation(1);chatBlock.setPadding(dp(4),dp(4),dp(4),dp(4));chatBlock.setBackgroundColor(BG);root.addView(chatBlock);
-        chatFrame=new FrameLayout(this);roundedCard(chatFrame,Color.rgb(12,22,16),true,0);chatBlock.addView(chatFrame,new LinearLayout.LayoutParams(-1,dp(54)));
-        chatScroll=new ChatScrollView(this);chatScroll.setFillViewport(true);chatScroll.setPadding(dp(4),dp(4),dp(4),dp(4));chatFrame.addView(chatScroll,new FrameLayout.LayoutParams(-1,-1));
+        chatFrame=new LinearLayout(this);
+        chatFrame.setOrientation(LinearLayout.VERTICAL);
+        roundedCard(chatFrame,Color.rgb(12,22,16),true,0);
+        chatBlock.addView(chatFrame,new LinearLayout.LayoutParams(-1,-2));
+        chatRoster=label("");
+        chatRoster.setTextColor(Color.rgb(255,222,45));
+        chatRoster.setTypeface(android.graphics.Typeface.MONOSPACE);
+        chatRoster.setIncludeFontPadding(false);
+        chatRoster.setHorizontallyScrolling(false);
+        chatRoster.setBreakStrategy(android.text.Layout.BREAK_STRATEGY_SIMPLE);
+        chatRosterScroll=new ScrollView(this){
+            @Override protected void onMeasure(int width,int height){
+                int threeLines=chatRosterMaxHeight();
+                int limit=MeasureSpec.getMode(height)==MeasureSpec.UNSPECIFIED
+                    ?threeLines:Math.min(threeLines,MeasureSpec.getSize(height));
+                super.onMeasure(width,MeasureSpec.makeMeasureSpec(limit,MeasureSpec.AT_MOST));
+            }
+        };
+        chatRosterScroll.addView(chatRoster,new FrameLayout.LayoutParams(-1,-2));
+        chatRosterScroll.setVisibility(View.GONE);
+        chatFrame.addView(chatRosterScroll,new LinearLayout.LayoutParams(-1,-2));
+        chatRosterDivider=new View(this);
+        chatRosterDivider.setBackgroundColor(Color.rgb(52,80,60));
+        chatRosterDivider.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        chatRosterDivider.setVisibility(View.GONE);
+        LinearLayout.LayoutParams line=new LinearLayout.LayoutParams(-1,Math.max(1,dp(1)));
+        line.setMargins(dp(5),0,dp(5),0);
+        chatFrame.addView(chatRosterDivider,line);
+        chatScroll=new ChatScrollView(this);
+        chatScroll.setFillViewport(true);
+        chatScroll.setPadding(dp(4),dp(4),dp(4),dp(4));
+        chatFrame.addView(chatScroll,new LinearLayout.LayoutParams(-1,dp(54)));
         chatMessages=label("Chat wird verbunden …");chatMessages.setTextSize(12);chatMessages.setTextColor(GREEN);chatMessages.setIncludeFontPadding(false);chatMessages.setLineSpacing(dp(1),1f);chatMessages.setPadding(dp(3),0,dp(3),0);chatMessages.setTypeface(android.graphics.Typeface.MONOSPACE);chatMessages.setTextIsSelectable(true);chatScroll.addView(chatMessages);
+        chatRoster.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,chatMessages.getTextSize()*0.60f);
         chatDivider=separator();chatBlock.addView(chatDivider,new LinearLayout.LayoutParams(-1,dp(7)));
         LinearLayout entry=new LinearLayout(this);chatEntry=entry;entry.setGravity(Gravity.CENTER_VERTICAL);roundedCard(entry,Color.rgb(12,22,16),true,dp(2));chatBlock.addView(entry,new LinearLayout.LayoutParams(-1,dp(36)));
         chatInput=field("");chatInput.setHint("Zum Schreiben in den Einstellungen anmelden");chatInput.setHintTextColor(Color.GRAY);
@@ -230,11 +305,13 @@ public class MainActivity extends Activity {
         chat=new ChatClient(new ChatClient.Listener(){
             public void state(boolean online,String nickname,String detail){ui.post(()->{
                 if(isDestroyed()||!foreground)return;
+                if(!online)showChatRoster(null);
                 chatOnline=online;chatNickname=nickname;chatConnection.setText(detail);chatLogin.setText(nickname.isEmpty()?"Jetzt anmelden":"Abmelden");
                 chatInput.setHint(!online?"Chat offline · Entwurf bleibt erhalten":nickname.isEmpty()?"Zum Schreiben in den Einstellungen anmelden":"Nachricht als "+nickname+" schreiben …");
                 chatSend.setEnabled(online&&!nickname.isEmpty()&&!chatSending);
                 if(chatLines.isEmpty())chatMessages.setText(detail);
             });}
+            public void roster(JSONArray nicks){ui.post(()->{if(!isDestroyed()&&foreground)showChatRoster(nicks);});}
             public void message(JSONObject message,boolean history){ui.post(()->{if(!isDestroyed()&&foreground)appendChat(message);});}
             public void sent(String text,boolean success){ui.post(()->{
                 if(isDestroyed())return;chatSending=false;chatSend.setEnabled(chat.canSend());
@@ -243,8 +320,8 @@ public class MainActivity extends Activity {
             });}
         });
         if(chatAutomatic.isChecked()){
-            String nickname=chatCallsign.getText().toString().trim().toUpperCase(Locale.ROOT);
-            if(nickname.matches("[A-Z0-9][A-Z0-9/ -]{1,19}"))chat.login(nickname);
+            String nickname=normalizedChatNickname(chatCallsign.getText().toString());
+            if(!nickname.isEmpty())chat.login(nickname);
         }
     }
     void sendChat(){
@@ -270,12 +347,44 @@ public class MainActivity extends Activity {
         for(CharSequence entry:chatLines.values()){
             if(transcript.length()>0)transcript.append('\n');transcript.append(entry);
         }
-        // Tail-following belongs to the ScrollView, not a measurement made before setText.
-        chatMessages.setText(transcript);
+        chatScroll.updateTranscript(transcript);
     }
+    void showChatRoster(JSONArray nicks){
+        java.util.Set<String> names=new java.util.LinkedHashSet<>();
+        if(nicks!=null)for(int i=0;i<nicks.length();i++){
+            Object value=nicks.opt(i);
+            if(!(value instanceof String))continue;
+            String name=((String)value).replaceAll("[\\r\\n\\t]+"," ").trim();
+            if(!name.isEmpty()&&!name.equalsIgnoreCase("dbrooke")&&!name.equalsIgnoreCase("fl_0"))names.add(name);
+        }
+        if(names.isEmpty()){
+            chatRoster.setText("");
+            chatRosterScroll.setVisibility(View.GONE);
+            chatRosterDivider.setVisibility(View.GONE);
+            return;
+        }
+        android.text.SpannableStringBuilder text=new android.text.SpannableStringBuilder();
+        int index=0;
+        for(String name:names){
+            if(index++>0)text.append(" ");
+            java.util.regex.Matcher parts=ROSTER_CALL.matcher(name);
+            if(parts.matches()&&parts.group(1).matches(".*[A-Za-z].*")&&parts.group(1).matches(".*[0-9].*")){
+                appendChatColor(text,parts.group(1),Color.rgb(211,239,131));
+                text.append(parts.group(2).replace(' ',' '));
+            }else text.append(name.replace(' ',' '));
+            if(index<names.size())text.append(" |");
+        }
+        if(!TextUtils.equals(chatRoster.getText(),text))chatRoster.setText(text);
+        chatRosterScroll.setVisibility(View.VISIBLE);
+        chatRosterDivider.setVisibility(View.VISIBLE);
+    }
+
     void appendChatColor(android.text.SpannableStringBuilder builder,String text,int color){
         int start=builder.length();builder.append(text);
         builder.setSpan(new android.text.style.ForegroundColorSpan(color),start,builder.length(),android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    }
+    int chatRosterMaxHeight(){
+        return 3*chatRoster.getLineHeight()+chatRoster.getPaddingTop()+chatRoster.getPaddingBottom();
     }
     int chatHistoryHeight(){
         int lines=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE?2:3;
@@ -304,10 +413,19 @@ public class MainActivity extends Activity {
     void immerse(){getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_STABLE);}
     int spectrumHeight(){return getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE?64:96;}
     void addSetting(LinearLayout parent,View view){if(view.getParent()!=null)((ViewGroup)view.getParent()).removeView(view);parent.addView(view,new LinearLayout.LayoutParams(-1,-2));}
+    String installedVersion(){
+        try {
+            String version = getPackageManager().getPackageInfo(getPackageName(),0).versionName;
+            int beta = version.indexOf("-beta.");
+            return beta >= 0 ? "Beta " + version.substring(beta + "-beta.".length()) : version;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            throw new IllegalStateException(e);
+        }
+    }
     void showSettings(){
         Dialog page=new Dialog(this,android.R.style.Theme_Material_NoActionBar);
         LinearLayout outer=new LinearLayout(this);outer.setOrientation(1);outer.setBackgroundColor(BG);outer.setPadding(dp(12),dp(8),dp(12),dp(8));
-        LinearLayout heading=new LinearLayout(this);heading.addView(label("Verbindung und Chat · Beta 39"),new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout heading=new LinearLayout(this);heading.addView(label("Verbindung und Chat · " + installedVersion()),new LinearLayout.LayoutParams(0,-2,1));
         Button close=button("Zurueck");heading.addView(close);close.setOnClickListener(v->page.dismiss());outer.addView(heading);
         ScrollView scroll=new ScrollView(this);LinearLayout form=new LinearLayout(this);form.setOrientation(1);scroll.addView(form);outer.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         form.addView(label("Pi-Adresse (Heimnetz oder VPN)"));addSetting(form,address);addSetting(form,connection);
@@ -316,16 +434,93 @@ public class MainActivity extends Activity {
         form.addView(label("Rufzeichen für den Chat"));addSetting(form,chatCallsign);
         addSetting(form,chatAutomatic);addSetting(form,chatConnection);addSetting(form,chatLogin);
         form.addView(label("Ohne automatische Anmeldung kannst du mitlesen und dich über den Button anmelden."));
+        Button viewersAccount=button("Zuschauerkonto");
+        viewersAccount.setOnClickListener(v->showViewerAccount());
+        form.addView(viewersAccount);
         addSetting(form,hardware);
         addSetting(form,diagnosticsSetting);
         for(int ch=0;ch<2;ch++){final int channel=ch;Button manual=button("Kanal "+(ch+1)+" manuell abstimmen");form.addView(manual);manual.setOnClickListener(v->showManual(channel));}
         page.setContentView(outer);page.setOnDismissListener(d->immerse());page.show();page.getWindow().setLayout(-1,-1);
     }
     void setAutomatic(boolean enabled){
-        automatic=enabled;scan=new AutoScanController(scan);
-        for(TextView badge:modeBadges)if(badge!=null){badge.setText(enabled?"A":"M");badge.setContentDescription(enabled?"Automatikmodus":"Manueller Modus");}
-        if(scanLabel!=null)scanLabel.setText(enabled?"Automatik · warte auf Empfänger":"Manuelle Steuerung");
+        if(automatic!=enabled)scan=new AutoScanController(scan);
+        automatic=enabled;
+        if(automaticToggle!=null&&automaticToggle.isChecked()!=enabled){
+            automaticToggle.setOnCheckedChangeListener(null);
+            automaticToggle.setChecked(enabled);
+            automaticToggle.setOnCheckedChangeListener((v,on)->requestAutomatic(on,null));
+        }
+        boolean sharedAuto=!scanOwner.equals("manual");
+        for(TextView badge:modeBadges)if(badge!=null){
+            badge.setText(sharedAuto?"A":"M");
+            badge.setContentDescription(sharedAuto?"Automatikmodus":"Manueller Modus");
+        }
+        if(scanLabel!=null)scanLabel.setText(enabled?scan.status:
+            scanOwner.equals("web")?"Web-Automatik aktiv":"Manuelle Steuerung");
     }
+
+    void requestAutomatic(boolean enabled,Runnable after){
+        requestAutomatic(enabled,after,null);
+    }
+
+    void requestAutomatic(boolean enabled,Runnable after,String expectedRevision){
+        startupScanPending=false;
+        if(!connected){setAutomatic(false);return;}
+        int gen=generation, change=++controlChange;
+        controlPending=true;
+        String server=base;
+        scanRevision="";
+        setAutomatic(false);
+        tuningNetwork.execute(()->{
+            try{
+                if(gen!=generation||change!=controlChange)return;
+                JSONObject control=changeScanControl(server,enabled,expectedRevision);
+                ui.post(()->{
+                    if(gen!=generation||change!=controlChange)return;
+                    ++controlChange;
+                    controlPending=false;
+                    applyControlState(control);
+                    if(after!=null&&automatic)after.run();
+                });
+            }catch(Exception error){
+                ui.post(()->{
+                    if(gen==generation&&change==controlChange){
+                        ++controlChange;
+                        controlPending=false;
+                        Toast.makeText(this,"Automatik: "+error.getMessage(),Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        });
+    }
+
+    JSONObject changeScanControl(String server,boolean enabled,String expectedRevision) throws Exception{
+        JSONObject command=new JSONObject().put("actor","android").put("client",controlClient)
+            .put("enabled",enabled);
+        if(expectedRevision!=null)command.put("expected_revision",expectedRevision);
+        return new JSONObject(requestAt(server,"/api/scan-control",command.toString()));
+    }
+
+    void applyPolledControl(JSONObject status){
+        JSONObject control=status.optJSONObject("scan_control");
+        applyControlState(control);
+        if(!startupScanPending||control==null||!status.optBoolean("conditional_scan_control"))return;
+        startupScanPending=false;
+        String revision=control.optString("revision");
+        String owner=control.optString("owner");
+        if(("manual".equals(owner)||"web".equals(owner))&&!revision.isEmpty())
+            requestAutomatic(true,null,revision);
+    }
+
+    void applyControlState(JSONObject control){
+        scanOwner=control==null?"manual":control.optString("owner","manual");
+        String revision=control!=null&&scanOwner.equals("android")&&
+            controlClient.equals(control.optString("client"))?control.optString("revision"):"";
+        if(!revision.equals(scanRevision))scan=new AutoScanController(scan);
+        scanRevision=revision;
+        setAutomatic(!scanRevision.isEmpty());
+    }
+
     boolean unsupportedVideo(int ch){
         if(players[ch]==null)return false;
         org.videolan.libvlc.interfaces.IMedia media=players[ch].getMedia();
@@ -337,7 +532,7 @@ public class MainActivity extends Activity {
         return false;
     }
     void runScan(){
-        if(!automatic||!foreground||!connected)return;
+        if(!automatic||scanRevision.isEmpty()||!foreground||!connected)return;
         for(int ch=0;ch<2;ch++)if(unsupportedVideo(ch))scan.unsupported(ch,android.os.SystemClock.elapsedRealtime());
         AutoScanController.Command command=scan.next(android.os.SystemClock.elapsedRealtime());
         if(scanLabel!=null)scanLabel.setText(scan.status);
@@ -346,7 +541,9 @@ public class MainActivity extends Activity {
     }
     void advanceStations(){
         if(!connected)return;
-        setAutomatic(true);
+        requestAutomatic(true,this::advanceControlledStations);
+    }
+    void advanceControlledStations(){
         java.util.List<AutoScanController.Command> commands=scan.advance(android.os.SystemClock.elapsedRealtime());
         for(AutoScanController.Command command:commands)sendScanCommand(command);
         if(scanLabel!=null)scanLabel.setText(scan.status);
@@ -354,11 +551,13 @@ public class MainActivity extends Activity {
     }
     void sendScanCommand(AutoScanController.Command command){
         int gen=generation;AutoScanController controller=scan;
+        String revision=scanRevision, server=base;
+        if(revision.isEmpty())return;
         tuningNetwork.execute(()->{
             try{
-                if(!automatic||!foreground||gen!=generation||controller!=scan)return;
+                if(!automatic||!foreground||gen!=generation||controller!=scan||!revision.equals(scanRevision))return;
                 String body=new JSONObject().put("frequency_khz",command.frequency).put("symbolrate_ksps",command.rate).toString();
-                request("/api/tune/"+command.channel,body);
+                requestAt(server,"/api/tune/"+command.channel,body,revision,false);
                 ui.post(()->{if(gen==generation&&controller==scan&&connected)restartPlayer(command.channel);});
             }catch(Exception e){ui.post(()->{if(controller==scan)scan.rejected(command.channel,android.os.SystemClock.elapsedRealtime());});}
         });
@@ -368,8 +567,8 @@ public class MainActivity extends Activity {
     }
     int overlayChannel(){
         if(fullscreenChannel>=0)return fullscreenChannel;
-        if(panels[1].getVisibility()==View.VISIBLE&&videoArea.getOrientation()==LinearLayout.HORIZONTAL)return 1;
-        return panels[0].getVisibility()==View.VISIBLE?0:1;
+        if(videoVisible[1]&&videoArea.getOrientation()==LinearLayout.HORIZONTAL)return 1;
+        return videoVisible[0]?0:1;
     }
     void place(View view,int x,int y,int width,int height){
         for(FrameLayout panel:panels)if(panel!=null&&view.getParent()==panel){x-=panel.getPaddingLeft();y-=panel.getPaddingTop();break;}
@@ -380,7 +579,7 @@ public class MainActivity extends Activity {
     void positionOverlays(){
         if(gear==null||screen.getWidth()==0)return;
         for(int ch=0;ch<2;ch++){
-            if(panels[ch].getVisibility()!=View.VISIBLE)continue;
+            if(!videoVisible[ch])continue;
             float aspect=videoAspect(ch);
             VideoLayoutModel.Frame f=VideoLayoutModel.fitInset(panels[ch].getWidth(),panels[ch].getHeight(),aspect,fullscreenChannel>=0?0:dp(2));
             picture[ch].set(f.left,f.top,f.left+f.width,f.top+f.height);
@@ -422,35 +621,200 @@ public class MainActivity extends Activity {
         if(settingsPopup!=null&&settingsPopup.isShowing())return;
         float scale=menuScale();popupScale=scale;LinearLayout form=new LinearLayout(this);form.setOrientation(1);form.setPadding(dp(8),dp(3),dp(8),dp(8));
         LinearLayout heading=new LinearLayout(this);heading.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title=label("Einstellungen · Beta 28");title.setTextSize(14*scale);heading.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        TextView title=label("Einstellungen · " + installedVersion());title.setTextSize(14*scale);heading.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         Button close=tool("⚙","Menü schließen");close.setTextSize(23*scale);heading.addView(close,new LinearLayout.LayoutParams(Math.max(dp(38),Math.round(dp(40)*scale)),dp(40)));form.addView(heading);
         scanLabel=label(automatic?scan.status:"Manuelle Steuerung");scanLabel.setTextSize(11*scale);form.addView(scanLabel);
-        form.addView(quickToggle("Automatik",automatic,scale,(v,on)->setAutomatic(on)));
-        form.addView(quickToggle("Empfangsdaten",statusVisible,scale,(v,on)->statusSetting.setChecked(on)));
-        form.addView(quickToggle("Spektrum",spectrumEnabled,scale,(v,on)->spectrumSetting.setChecked(on)));
-        form.addView(quickToggle("Chat",chatVisible,scale,(v,on)->{chatVisible=on;getPreferences(0).edit().putBoolean("chatVisible",on).apply();if(!on)hideChatKeyboard();layoutChannels();}));
-        form.addView(quickToggle("Ton stumm",mixMuted,scale,(v,on)->{mixMuted=on;updateAudio();}));
+        automaticToggle=quickToggle("Automatik",automatic,scale,(v,on)->requestAutomatic(on,null));
+        addToggleRow(form,
+            automaticToggle,
+            quickToggle("RX-Daten",statusVisible,scale,(v,on)->statusSetting.setChecked(on)));
+        addToggleRow(form,
+            quickToggle("Spektrum",spectrumEnabled,scale,(v,on)->spectrumSetting.setChecked(on)),
+            quickToggle("Chat",chatVisible,scale,(v,on)->{chatVisible=on;getPreferences(0).edit().putBoolean("chatVisible",on).apply();if(!on)hideChatKeyboard();layoutChannels();}));
         Spinner choice=new Spinner(this);choice.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"Beide Empfänger","RX 1 groß","RX 2 groß"}){
             @Override public View getView(int pos,View reused,ViewGroup parent){TextView v=(TextView)super.getView(pos,reused,parent);v.setTextColor(GREEN);v.setTextSize(14*scale);return v;}
             @Override public View getDropDownView(int pos,View reused,ViewGroup parent){TextView v=(TextView)super.getDropDownView(pos,reused,parent);v.setTextColor(GREEN);v.setTextSize(14*scale);return v;}
         });choice.setSelection(viewMode);
         choice.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){public void onNothingSelected(AdapterView<?> p){}public void onItemSelected(AdapterView<?> p,View v,int pos,long id){if(pos!=viewMode)setViewMode(pos);}});form.addView(choice);
+        form.addView(buildViewerBox(scale));
         Button connectionSettings=tool("Verbindung und Chat","Verbindung und Chat konfigurieren");connectionSettings.setTextSize(13*scale);form.addView(connectionSettings,new LinearLayout.LayoutParams(-1,dp(44)));
         ScrollView scroll=new ScrollView(this);scroll.addView(form);
         FrameLayout content=new FrameLayout(this){@Override public boolean dispatchHoverEvent(MotionEvent e){
             boolean result=super.dispatchHoverEvent(e);
             if(e.getActionMasked()==MotionEvent.ACTION_HOVER_EXIT&&(e.getX()<0||e.getY()<0||e.getX()>=getWidth()||e.getY()>=getHeight()))if(settingsPopup!=null)settingsPopup.dismiss();
             return result;
-        }};content.addView(scroll);android.graphics.drawable.GradientDrawable background=new android.graphics.drawable.GradientDrawable();background.setColor(0xEF101914);background.setCornerRadius(dp(9));background.setStroke(dp(1),BORDER);content.setBackground(background);
+        }};content.addView(scroll);android.graphics.drawable.GradientDrawable background=new android.graphics.drawable.GradientDrawable();background.setColor(0xEF101914);background.setCornerRadius(dp(12));background.setStroke(dp(1),BORDER);content.setBackground(background);
         int width=Math.min(screen.getWidth()-dp(12),Math.round(dp(310)*scale));
         content.measure(View.MeasureSpec.makeMeasureSpec(width,View.MeasureSpec.EXACTLY),View.MeasureSpec.makeMeasureSpec(screen.getHeight()-dp(12),View.MeasureSpec.AT_MOST));
         popupNaturalHeight=content.getMeasuredHeight();popupX=popupY=popupW=popupH=-1;
         settingsPopup=new PopupWindow(content,width,popupNaturalHeight,true);settingsPopup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));settingsPopup.setOutsideTouchable(true);settingsPopup.setElevation(dp(6));settingsPopup.setInputMethodMode(PopupWindow.INPUT_METHOD_NOT_NEEDED);
         close.setOnClickListener(v->settingsPopup.dismiss());connectionSettings.setOnClickListener(v->{settingsPopup.dismiss();showSettings();});
-        settingsPopup.setOnDismissListener(()->{gear.setAlpha(.32f);scanLabel=null;immerse();});gear.setAlpha(1f);
+        settingsPopup.setOnDismissListener(()->{gear.setAlpha(.32f);scanLabel=null;automaticToggle=null;viewerMenuOpen=false;viewerRows=null;viewerCount=null;immerse();});gear.setAlpha(1f);
         int[] location=new int[2];gear.getLocationInWindow(location);settingsPopup.showAtLocation(screen,Gravity.TOP|Gravity.LEFT,Math.max(0,location[0]+gear.getWidth()-width),location[1]);
         positionOverlays();
+        viewerMenuOpen=true;
+        viewerNetwork.execute(this::pollViewers);
     }
+    void addToggleRow(LinearLayout form,CheckBox left,CheckBox right){
+        LinearLayout row=new LinearLayout(this);
+        row.addView(left,new LinearLayout.LayoutParams(0,-2,1));
+        row.addView(right,new LinearLayout.LayoutParams(0,-2,1));
+        form.addView(row);
+    }
+
+    View buildViewerBox(float scale){
+        LinearLayout box=new LinearLayout(this);
+        box.setOrientation(1);
+        roundedCard(box,Color.rgb(12,22,16),true,dp(4));
+        LinearLayout heading=new LinearLayout(this);
+        TextView title=label("Aktuell online");
+        title.setTextSize(14*scale);
+        heading.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        viewerCount=label("");
+        viewerCount.setTextSize(12*scale);
+        heading.addView(viewerCount);
+        box.addView(heading);
+        ScrollView scroll=new ScrollView(this);
+        viewerRows=new LinearLayout(this);
+        viewerRows.setOrientation(1);
+        scroll.addView(viewerRows);
+        box.addView(scroll,new LinearLayout.LayoutParams(-1,dp(84)));
+        viewerRows.addView(label("Wird geladen …"));
+        return box;
+    }
+
+    String viewerOrigin() throws Exception{
+        if(!viewerServer.isEmpty())return viewerServer;
+        URL relay=new URL(base);
+        if(!relay.getProtocol().equals("http"))return base;
+        return new URL("http",relay.getHost(),8092,"").toString();
+    }
+
+    void pollViewers(){
+        if(!foreground||!connected)return;
+        boolean show=viewerMenuOpen;
+        if(!relayOnline&&!show)return;
+        int current=generation;
+        String configured=viewerServer;
+        try{
+            JSONObject presence=viewerClient.poll(viewerOrigin(),relayOnline,show);
+            if(show)ui.post(()->{
+                if(current==generation&&configured.equals(viewerServer)&&viewerMenuOpen&&viewerRows!=null)
+                    displayViewers(presence.optJSONObject("viewers"),null);
+            });
+        }catch(Exception error){
+            if(show)ui.post(()->{
+                if(current==generation&&configured.equals(viewerServer)&&viewerMenuOpen&&viewerRows!=null)
+                    displayViewers(null,"Zuschauerliste nicht erreichbar");
+            });
+        }
+    }
+
+    void displayViewers(JSONObject viewers,String error){
+        viewerRows.removeAllViews();
+        viewerCount.setText("");
+        if(viewers==null){
+            viewerRows.addView(label(error==null?"Chef-Anmeldung erforderlich":error));
+            return;
+        }
+        int total=viewers.optInt("total");
+        viewerCount.setText(total+(total==1?" Zuschauer":" Zuschauer"));
+        JSONArray users=viewers.optJSONArray("users");
+        if(users!=null)for(int i=0;i<users.length();i++){
+            JSONObject user=users.optJSONObject(i);
+            if(user==null)continue;
+            String platform=user.optInt("android")==0?"Web":user.optInt("web")==0?"Android":"Web · Android";
+            viewerRows.addView(viewerRow(user.optString("name"),platform,true));
+        }
+        viewerRows.addView(viewerRow("Gäste",viewers.optInt("web_guests")+" Web · "+viewers.optInt("android_guests")+" Android",false));
+    }
+
+    View viewerRow(String left,String right,boolean named){
+        LinearLayout row=new LinearLayout(this);
+        TextView name=label(left),platform=label(right);
+        name.setTypeface(android.graphics.Typeface.MONOSPACE);
+        platform.setTypeface(android.graphics.Typeface.MONOSPACE);
+        name.setTextSize(12);
+        platform.setTextSize(12);
+        if(named)name.setTextColor(Color.rgb(240,211,120));
+        row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
+        row.addView(platform);
+        return row;
+    }
+
+    String normalizedViewerOrigin(String value) throws Exception{
+        if(value.isEmpty())return "";
+        URL url=new URL(value);
+        if(!("https".equals(url.getProtocol())||"http".equals(url.getProtocol()))
+                ||url.getHost().isEmpty()||url.getUserInfo()!=null||url.getQuery()!=null
+                ||url.getRef()!=null||!(url.getPath().isEmpty()||"/".equals(url.getPath())))
+            throw new IllegalArgumentException("Bitte nur die Web-Adresse mit http:// oder https:// eingeben.");
+        return url.toString().replaceAll("/+$","");
+    }
+
+    void showViewerAccount(){
+        LinearLayout form=new LinearLayout(this);
+        form.setOrientation(1);
+        form.setPadding(dp(12),dp(8),dp(12),dp(8));
+        EditText server=field(viewerServer);
+        try { server.setHint(viewerOrigin()); } catch(Exception ignored) { server.setHint("Web-Adresse"); }
+        EditText user=field(""),password=field("");
+        user.setHint("Benutzername");
+        password.setHint("Passwort");
+        password.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        TextView status=label("");
+        form.addView(label("Web-Adresse (leer für automatische Adresse)"));
+        form.addView(server);
+        form.addView(user);
+        form.addView(password);
+        form.addView(status);
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Zuschauerkonto").setView(form)
+            .setPositiveButton("Anmelden",null).setNeutralButton("Abmelden",null)
+            .setNegativeButton("Schließen",null).create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->viewerAccountAction(server,user,password,status,false));
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v->viewerAccountAction(server,user,password,status,true));
+        server.setOnFocusChangeListener((v,focused)->{
+            if(!focused)saveViewerOrigin(server,status);
+        });
+        dialog.setOnDismissListener(d->{saveViewerOrigin(server,status);immerse();});
+    }
+
+    boolean saveViewerOrigin(EditText server,TextView status){
+        try{
+            String value=normalizedViewerOrigin(server.getText().toString().trim());
+            viewerServer=value;
+            getPreferences(0).edit().putString("viewerServer",value).apply();
+            return true;
+        }catch(Exception error){
+            status.setText("Ungültige Web-Adresse");
+            return false;
+        }
+    }
+
+    void viewerAccountAction(EditText server,EditText user,EditText password,TextView status,boolean logout){
+        if(!saveViewerOrigin(server,status))return;
+        String name=user.getText().toString().trim(),secret=password.getText().toString();
+        final String origin;
+        try { origin=viewerOrigin(); }
+        catch(Exception error){status.setText("Web-Adresse fehlt");return;}
+        if(!logout&&(name.isEmpty()||secret.isEmpty())){
+            status.setText("Benutzername und Passwort eingeben");
+            return;
+        }
+        status.setText(logout?"Wird abgemeldet …":"Wird angemeldet …");
+        viewerNetwork.execute(()->{
+            try{
+                if(logout)viewerClient.logout(origin);
+                else viewerClient.login(origin,name,secret);
+                viewerClient.poll(origin,foreground&&relayOnline,false);
+                ui.post(()->{password.setText("");status.setText(logout?"Abgemeldet":"Angemeldet als "+name);});
+            }catch(Exception error){
+                ui.post(()->status.setText(error.getMessage()));
+            }
+        });
+    }
+
     void showManual(int ch){
         LinearLayout form=new LinearLayout(this);form.setOrientation(1);form.setPadding(dp(12),dp(8),dp(12),dp(8));
         form.addView(label("Frequenz in MHz"));addSetting(form,freq[ch]);form.addView(label("Symbolrate in kS/s"));addSetting(form,sr[ch]);
@@ -505,9 +869,10 @@ public class MainActivity extends Activity {
         if(expand){
             int spectrumPixels=spectrumBlock.getVisibility()==View.VISIBLE?spectrumBlock.getMeasuredHeight():0;
             View entry=chatEntry;
-            int inputPixels=Math.max(dp(36),entry.getMeasuredHeight())+chatBlock.getPaddingTop()+chatBlock.getPaddingBottom()+dividerHeight(chatDivider);
+            int inputPixels=Math.max(dp(36),entry.getMeasuredHeight())+chatBlock.getPaddingTop()+chatBlock.getPaddingBottom()+dividerHeight(chatDivider)
+                +chatRosterMaxHeight()+chatRosterDivider.getLayoutParams().height;
             ArrayList<Float> aspects=new ArrayList<>();
-            for(int ch=0;ch<2;ch++)if(panels[ch].getVisibility()==View.VISIBLE)aspects.add(videoAspect(ch));
+            for(int ch=0;ch<2;ch++)if(videoVisible[ch])aspects.add(videoAspect(ch));
             float[] ratios=new float[aspects.size()];for(int i=0;i<ratios.length;i++)ratios[i]=aspects.get(i);
             int available=root.getHeight()-root.getPaddingTop()-root.getPaddingBottom()-spectrumPixels-inputPixels-dividerHeight(videoEndDivider)-dividerHeight(spectrumEndDivider)-dividerHeight(topDivider)-dividerHeight(bottomDivider);
             int width=root.getWidth()-root.getPaddingLeft()-root.getPaddingRight();
@@ -515,11 +880,11 @@ public class MainActivity extends Activity {
             int height=wide?VideoLayoutModel.landscapeVideoHeight(available,width,ratios,chatHistoryHeight(),gap,dp(2)):
                 VideoLayoutModel.portraitVideoHeight(available,width,ratios,chatHistoryHeight(),gap,dp(2));
             linearSize(videoArea,-1,height,0);
-            for(int ch=0;ch<2;ch++)if(panels[ch].getVisibility()==View.VISIBLE)linearSize(panels[ch],wide?0:-1,wide?-1:0,wide?1:1/videoAspect(ch));
-            linearSize(chatBlock,-1,0,1);linearSize(chatFrame,-1,0,1);
+            for(int ch=0;ch<2;ch++)if(videoVisible[ch])linearSize(panels[ch],wide?0:-1,wide?-1:0,wide?1:1/videoAspect(ch));
+            linearSize(chatBlock,-1,0,1);linearSize(chatFrame,-1,0,1);linearSize(chatScroll,-1,0,1);
         }else{
             linearSize(videoArea,-1,0,1);linearSize(chatBlock,-1,-2,0);
-            linearSize(chatFrame,-1,chatHistoryHeight(),0);
+            linearSize(chatFrame,-1,-2,0);linearSize(chatScroll,-1,chatHistoryHeight(),0);
         }
     }
     void buildChannel(int ch){
@@ -544,40 +909,110 @@ public class MainActivity extends Activity {
         sr[ch]=field("1500");sr[ch].setInputType(InputType.TYPE_CLASS_NUMBER);
     }
     void installVideoGestures(int ch){
-        final boolean[] adjusting={false};final float[] anchor={0};final int[] initial={0};
-        GestureDetector gestures=new GestureDetector(this,new GestureDetector.SimpleOnGestureListener(){
-            @Override public boolean onDown(MotionEvent e){return true;}
-            @Override public boolean onSingleTapConfirmed(MotionEvent e){volumeHints[ch].setText("Lautstärke "+volumes[ch]+" %");volumeHints[ch].setVisibility(View.VISIBLE);ui.postDelayed(()->{if(!adjusting[0])volumeHints[ch].setVisibility(View.GONE);},1200);return true;}
-            @Override public boolean onDoubleTap(MotionEvent e){toggleVideoFullscreen(ch);return true;}
-            @Override public void onLongPress(MotionEvent e){adjusting[0]=true;anchor[0]=e.getY();initial[0]=volumes[ch];panels[ch].performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);volumeHints[ch].setText("Lautstärke "+volumes[ch]+" %");volumeHints[ch].setVisibility(View.VISIBLE);}
-        });
-        panels[ch].setOnTouchListener((view,event)->{
-            gestures.onTouchEvent(event);
-            if(event.getActionMasked()==MotionEvent.ACTION_MOVE&&adjusting[0]){
-                int value=Math.max(0,Math.min(100,Math.round(initial[0]+(anchor[0]-event.getY())*100/Math.max(dp(120),view.getHeight()))));
-                if(value!=volumes[ch]){volumes[ch]=value;updateAudio();volumeHints[ch].setText("Lautstärke "+value+" %");}
-            }
-            if(event.getActionMasked()==MotionEvent.ACTION_UP||event.getActionMasked()==MotionEvent.ACTION_CANCEL){
-                if(adjusting[0]){adjusting[0]=false;getPreferences(0).edit().putInt("volume"+ch,volumes[ch]).apply();volumeHints[ch].setVisibility(View.GONE);}
+        // The VLC surface and its overlays must all share the same touch area.
+        View target=new View(this);
+        panels[ch].addView(target,new FrameLayout.LayoutParams(-1,-1));
+        target.setOnTouchListener(new VideoGestures(ch));
+    }
+
+    private final class VideoGestures extends GestureDetector.SimpleOnGestureListener implements View.OnTouchListener {
+        private final int channel;
+        private final GestureDetector detector;
+        private final Runnable hideHint;
+        private float startX,startY;
+        private int startVolume;
+        private boolean dragging;
+
+        VideoGestures(int channel){
+            this.channel=channel;
+            detector=new GestureDetector(MainActivity.this,this);
+            hideHint=()->volumeHints[channel].setVisibility(View.GONE);
+        }
+
+        @Override public boolean onDown(MotionEvent event){return true;}
+
+        @Override public boolean onSingleTapConfirmed(MotionEvent event){
+            if(!dragging&&videoVisible[channel]){
+                showHint();
+                ui.removeCallbacks(hideHint);
+                ui.postDelayed(hideHint,1200);
             }
             return true;
-        });
-    }
-    final boolean[] videoAttached=new boolean[2];
-
-    void showPlayerVideo(int ch,boolean visible){
-        if(visible==videoAttached[ch])return;
-        MediaPlayer player=players[ch];
-        if(visible){
-            // Keep video composition within the receiver panel.
-            player.attachViews(views[ch],null,false,true);
-            player.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
-        }else{
-            // Detach the video surface while keeping the live audio stream running.
-            player.detachViews();
         }
-        videoAttached[ch]=visible;
+
+        @Override public boolean onDoubleTap(MotionEvent event){return true;}
+
+        @Override public boolean onDoubleTapEvent(MotionEvent event){
+            if(event.getActionMasked()==MotionEvent.ACTION_UP
+                    &&Math.hypot(event.getRawX()-startX,event.getRawY()-startY)<dp(12)){
+                ui.removeCallbacks(hideHint);
+                toggleVideoFullscreen(channel);
+            }
+            return true;
+        }
+
+        @Override public void onLongPress(MotionEvent event){beginAdjustment();}
+
+        @Override public boolean onTouch(View view,MotionEvent event){
+            int action=event.getActionMasked();
+            if(action==MotionEvent.ACTION_DOWN){
+                if(!videoVisible[channel])return false;
+                startX=event.getRawX();
+                startY=event.getRawY();
+                startVolume=volumes[channel];
+            }
+            float vertical=startY-event.getRawY();
+            if(action==MotionEvent.ACTION_MOVE&&event.getPointerCount()==1){
+                if(!dragging&&isVolumeSwipe(event.getRawX()-startX,vertical,dp(12))){
+                    cancelTap(event);
+                    beginAdjustment();
+                }
+                if(dragging){
+                    int volume=Math.max(0,Math.min(100,Math.round(
+                        startVolume+vertical*100/Math.max(dp(120),view.getHeight()))));
+                    if(volume!=volumes[channel]){
+                        volumes[channel]=volume;
+                        updateAudio();
+                        showHint();
+                    }
+                }
+            }
+            if(!dragging)detector.onTouchEvent(event);
+            if(action==MotionEvent.ACTION_UP||action==MotionEvent.ACTION_CANCEL){
+                if(dragging){
+                    cancelTap(event);
+                    dragging=false;
+                    hideHint.run();
+                }
+            }
+            return true;
+        }
+
+        private void cancelTap(MotionEvent event){
+            MotionEvent cancel=MotionEvent.obtain(event);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);
+            detector.onTouchEvent(cancel);
+            cancel.recycle();
+        }
+
+        private void beginAdjustment(){
+            dragging=true;
+            ui.removeCallbacks(hideHint);
+            panels[channel].performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            showHint();
+        }
+
+        private void showHint(){
+            volumeHints[channel].setText("Lautstärke "+volumes[channel]+" %");
+            volumeHints[channel].setVisibility(View.VISIBLE);
+        }
     }
+
+    static boolean isVolumeSwipe(float horizontal,float vertical,int threshold){
+        return Math.abs(vertical)>=threshold&&Math.abs(vertical)>1.25f*Math.abs(horizontal);
+    }
+
+    final boolean[] videoVisible={true,true};
 
     void layoutChannels(){
         if(videoArea==null||panels[1]==null)return;
@@ -585,18 +1020,28 @@ public class MainActivity extends Activity {
         videoArea.setOrientation(wide?0:1);
         boolean composing=composingChat();
         int selected=VideoLayoutModel.selection(fullscreenChannel,viewMode,composing);
-        int playing=VideoLayoutModel.playbackSelection(selected,viewMode,composing);
         for(int ch=0;ch<2;ch++){
-            panels[ch].setVisibility(selected==0||selected==ch+1?View.VISIBLE:View.GONE);
-            panels[ch].setLayoutParams(new LinearLayout.LayoutParams(wide?0:-1,wide?-1:0,1));
+            boolean visible=selected==0||selected==ch+1;
+            videoVisible[ch]=visible;
+            panels[ch].setAlpha(visible?1f:0f);
+            panels[ch].setImportantForAccessibility(visible?View.IMPORTANT_FOR_ACCESSIBILITY_AUTO:
+                View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            LinearLayout.LayoutParams size=visible?
+                new LinearLayout.LayoutParams(wide?0:-1,wide?-1:0,1):
+                new LinearLayout.LayoutParams(1,1,0);
+            // Keep the hidden TextureView measured and attached without reserving space.
+            if(!visible){
+                if(wide)size.rightMargin=-1;
+                else size.bottomMargin=-1;
+            }
+            panels[ch].setLayoutParams(size);
         }
         
         updateAudio();updateTools();ui.post(()->positionOverlays());
         for(int ch=0;ch<2;ch++){
-            boolean play=connected&&foreground&&(playing==0||playing==ch+1);
+            boolean play=connected&&foreground;
             if(play){
                 if(players[ch]==null)startPlayer(ch);
-                showPlayerVideo(ch,selected==0||selected==ch+1);
                 if(!playingRequested[ch]){playingRequested[ch]=true;players[ch].play();}
             }else releasePlayer(ch);
         }
@@ -606,12 +1051,12 @@ public class MainActivity extends Activity {
         String candidate=address.getText().toString().trim();if(!candidate.contains("://"))candidate="http://"+candidate;
         try{URL u=new URL(candidate);if(!(u.getProtocol().equals("http")||u.getProtocol().equals("https"))||u.getHost().isEmpty()||u.getUserInfo()!=null||u.getQuery()!=null||!(u.getPath().isEmpty()||u.getPath().equals("/")))throw new Exception();}
         catch(Exception e){Toast.makeText(this,"Bitte nur http://Pi-IP:8090 eingeben",Toast.LENGTH_LONG).show();return;}
-        base=candidate.replaceAll("/+$","");generation++;connected=true;relayOnline=false;scan=new AutoScanController();
+        base=candidate.replaceAll("/+$","");generation++;controlPending=false;connected=true;relayOnline=false;scan=new AutoScanController();applyControlState(null);
         getPreferences(0).edit().putString("server",base).apply();
         for(int ch=0;ch<2;ch++){wasLocked[ch]=false;lastService[ch]="";lastFrequency[ch]=0;lastRate[ch]=0;releasePlayer(ch);}layoutChannels();connection.setText("Verbinde mit "+base);
     }
     void releasePlayer(int ch){
-        MediaPlayer old=players[ch];players[ch]=null;playingRequested[ch]=false;videoAttached[ch]=false;
+        MediaPlayer old=players[ch];players[ch]=null;playingRequested[ch]=false;
         if(old!=null){old.setEventListener(null);old.stop();old.detachViews();old.release();}
     }
     void restartPlayer(int ch){releasePlayer(ch);layoutChannels();}
@@ -622,6 +1067,8 @@ public class MainActivity extends Activity {
         Media media=new Media(vlc,Uri.parse(base+"/live/"+ch+".ts"));
         media.setHWDecoderEnabled(hardware.isChecked(),false);media.addOption(":network-caching=700");media.addOption(":http-reconnect");
         player.setMedia(media);media.release();
+        player.attachViews(views[ch],null,false,true);
+        player.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
         playback[ch].setText("Verbinde Video "+(ch+1)+" · "+(hardware.isChecked()?"Hardware":"Software"));
         player.setEventListener(event->{
             String message=null;
@@ -741,8 +1188,18 @@ public class MainActivity extends Activity {
         return requestAt(base,path,body);
     }
     String requestAt(String server,String path,String body)throws Exception{
+        return requestAt(server,path,body,null,false);
+    }
+    String requestAt(String server,String path,String body,String revision,boolean manual)throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL(server+path).openConnection();
-        c.setConnectTimeout(3000);c.setReadTimeout(3000);c.setInstanceFollowRedirects(false);
+        c.setConnectTimeout(3000);c.setReadTimeout(6500);c.setInstanceFollowRedirects(false);
+        if(revision!=null||"/api/status".equals(path)&&foreground)
+            c.setRequestProperty("X-Longmynd-Scan-Client",controlClient);
+        if(revision!=null)c.setRequestProperty("X-Longmynd-Scan-Revision",revision);
+        if(manual){
+            c.setRequestProperty("X-Longmynd-Manual","1");
+            c.setRequestProperty("X-Longmynd-Scan-Client",controlClient);
+        }
         try{
             if(body!=null){c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");try(OutputStream o=c.getOutputStream()){o.write(body.getBytes(StandardCharsets.UTF_8));}}
             if(c.getResponseCode()!=200)throw new IOException("HTTP "+c.getResponseCode());
@@ -754,14 +1211,19 @@ public class MainActivity extends Activity {
     void pollStatus(){
         if(!connected||!foreground)return;int gen=generation;
         try{
-            JSONArray channels=new JSONObject(request("/api/status",null)).getJSONArray("channels");
-            ui.post(()->{if(gen!=generation||!connected)return;connection.setText("Verbunden · "+base);if(!relayOnline){relayOnline=true;updateTools();}
+            int controlAtRequest=controlChange;
+            JSONObject status=new JSONObject(request("/api/status",null));
+            JSONArray channels=status.getJSONArray("channels");
+            ui.post(()->{if(gen!=generation||!connected||!foreground)return;connection.setText("Verbunden · "+base);if(!relayOnline){relayOnline=true;updateTools();}
+                if(!controlPending&&controlAtRequest==controlChange)applyPolledControl(status);
                 for(int ch=0;ch<2;ch++)try{
                     JSONObject p=channels.getJSONObject(ch);String margin=p.isNull("margin_db")?"—":String.format(Locale.GERMAN,"%.1f",p.getDouble("margin_db"));
                     String mer=p.isNull("mer_db")?"—":String.format(Locale.GERMAN,"%.1f",p.getDouble("mer_db"));
                     boolean locked=p.getBoolean("locked");String service=p.getString("service");
                     int currentFrequency=p.getInt("frequency_khz"),currentRate=p.getInt("symbolrate_ksps");
-                    scan.receiver(ch,currentFrequency,currentRate,locked,android.os.SystemClock.elapsedRealtime());
+                    if(p.getBoolean("online"))
+                        scan.receiver(ch,currentFrequency,currentRate,locked,android.os.SystemClock.elapsedRealtime());
+                    else scan.receiverUnavailable(ch);
                     boolean changedService=!lastService[ch].isEmpty()&&!service.isEmpty()&&!lastService[ch].equals(service);
                     boolean changedTune=lastFrequency[ch]>0&&(Math.abs(currentFrequency-lastFrequency[ch])>20||Math.abs(currentRate-lastRate[ch])>Math.max(5,lastRate[ch]/20));
                     if(locked&&(changedService||changedTune||(!wasLocked[ch]&&lastFrequency[ch]>0)))restartPlayer(ch);
@@ -773,15 +1235,35 @@ public class MainActivity extends Activity {
         }catch(Exception e){ui.post(()->{if(gen==generation){relayOnline=false;connection.setText("Keine Statusverbindung · "+base+" · "+e.getMessage());for(int ch=0;ch<2;ch++){playback[ch].setText("Pi-Verbindung fehlt · Zahnrad → Verbindung und Chat");info[ch].setText("K"+(ch+1)+" · Keine Verbindung");spectrum.setTuner(ch,lastFrequency[ch],"",false);}updateTools();}});}
     }
     void tune(int ch){
-        setAutomatic(false);
         if(!connected){Toast.makeText(this,"Zuerst verbinden",Toast.LENGTH_SHORT).show();return;}
         try{
             int khz=new BigDecimal(freq[ch].getText().toString().replace(',','.')).multiply(new BigDecimal(1000)).intValueExact();
             int rate=Integer.parseInt(sr[ch].getText().toString());
             if(khz<9894000||khz>12200000||rate<33||rate>27500)throw new Exception();
             String body=new JSONObject().put("frequency_khz",khz).put("symbolrate_ksps",rate).toString();
-            int gen=generation;
-            tuningNetwork.execute(()->{try{if(gen!=generation)return;request("/api/tune/"+ch,body);ui.post(()->{if(gen==generation&&connected)restartPlayer(ch);});}catch(Exception e){ui.post(()->Toast.makeText(this,"Umschalten: "+e.getMessage(),Toast.LENGTH_LONG).show());}});
+            int gen=generation,change=++controlChange;
+            startupScanPending=false;
+            controlPending=true;
+            String server=base;
+            applyControlState(null);
+            tuningNetwork.execute(()->{
+                if(gen!=generation||change!=controlChange)return;
+                try{
+                    requestAt(server,"/api/tune/"+ch,body,null,true);
+                    ui.post(()->{
+                        if(gen==generation&&change==controlChange){
+                            ++controlChange;controlPending=false;restartPlayer(ch);
+                        }
+                    });
+                }catch(Exception e){
+                    ui.post(()->{
+                        if(gen==generation&&change==controlChange){
+                            ++controlChange;controlPending=false;
+                            Toast.makeText(this,"Umschalten: "+e.getMessage(),Toast.LENGTH_LONG).show();
+                        }
+                    });
+                }
+            });
         }catch(Exception e){Toast.makeText(this,"Frequenz in MHz und Symbolrate in kS/s pruefen",Toast.LENGTH_LONG).show();}
     }
     @Override public boolean dispatchGenericMotionEvent(MotionEvent event){
@@ -796,9 +1278,72 @@ public class MainActivity extends Activity {
     @Override protected void onRestoreInstanceState(Bundle state){super.onRestoreInstanceState(state);root.requestFocus();}
     @Override public void onBackPressed(){
         if(fullscreenChannel>=0){toggleVideoFullscreen(fullscreenChannel);return;}
-        super.onBackPressed();
+        finishAndRemoveTask();
     }
     @Override protected void onStart(){super.onStart();foreground=true;if(chat!=null)chat.start();if(!connected)connect();else layoutChannels();immerse();}
-    @Override protected void onStop(){foreground=false;if(spectrum!=null)spectrum.cancelTouches();if(settingsPopup!=null)settingsPopup.dismiss();if(chat!=null)chat.stop();for(int ch=0;ch<2;ch++)releasePlayer(ch);super.onStop();}
-    @Override protected void onDestroy(){if(chat!=null)chat.close();connected=false;generation++;network.shutdownNow();tuningNetwork.shutdownNow();ui.removeCallbacksAndMessages(null);for(int ch=0;ch<2;ch++)releasePlayer(ch);if(vlc!=null)vlc.release();super.onDestroy();}
+    @Override protected void onStop(){
+        foreground=false;
+        if(!closing&&connected){
+            String server=base;
+            ++controlChange;
+            controlPending=false;
+            applyControlState(null);
+            tuningNetwork.execute(()->releaseAndroidControl(server));
+        }
+        if(spectrum!=null)spectrum.cancelTouches();
+        if(settingsPopup!=null)settingsPopup.dismiss();
+        if(chat!=null)chat.stop();
+        if(chatRosterScroll!=null)showChatRoster(null);
+        for(int ch=0;ch<2;ch++)releasePlayer(ch);
+        super.onStop();
+    }
+    @Override public void finishAndRemoveTask(){
+        if(!closing){
+            closing=true;
+            foreground=false;
+            generation++;
+            if(connected){
+                String server=base;
+                String presenceServer;
+                try { presenceServer=viewerOrigin(); }
+                catch(Exception error){presenceServer=null;}
+                if(presenceServer!=null){
+                    String origin=presenceServer;
+                    viewerNetwork.execute(()->{
+                        try { viewerClient.poll(origin,false,false); }
+                        catch(Exception ignored) {}
+                    });
+                }
+                tuningNetwork.execute(()->releaseAndroidControl(server));
+            }
+        }
+        super.finishAndRemoveTask();
+    }
+
+    void releaseAndroidControl(String server){
+        try{
+            JSONObject status=new JSONObject(requestAt(server,"/api/status",null));
+            JSONObject control=status.optJSONObject("scan_control");
+            if(!status.optBoolean("conditional_scan_control")||control==null
+                    ||!controlClient.equals(control.optString("client")))return;
+            String owner=control.optString("owner");
+            if(!"android".equals(owner)&&!"manual".equals(owner))return;
+            changeScanControl(server,false,control.getString("revision"));
+        }catch(Exception ignored) {}
+    }
+
+    @Override protected void onDestroy(){
+        foreground=false;
+        connected=false;
+        generation++;
+        if(chat!=null)chat.close();
+        network.shutdownNow();
+        ui.removeCallbacksAndMessages(null);
+        tuningNetwork.shutdown(); // Let the final, ownership-checked release finish.
+        if(closing)viewerNetwork.shutdown();
+        else viewerNetwork.shutdownNow();
+        for(int ch=0;ch<2;ch++)releasePlayer(ch);
+        if(vlc!=null)vlc.release();
+        super.onDestroy();
+    }
 }

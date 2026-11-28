@@ -49,6 +49,11 @@ final class AutoScanController {
         Receiver r=receivers[ch];r.frequency=f;r.rate=rate;r.locked=locked;r.received=now;
         if(r.pending!=null&&locked&&r.pending.matches(f,rate)){r.pending=null;r.missing=-1;}
     }
+    void receiverUnavailable(int channel){
+        Receiver receiver=receivers[channel];
+        receiver.received=-100000;
+        receiver.locked=false;
+    }
     Signal current(Receiver r){
         for(Signal s:signals)if(s.matches(r.frequency,r.rate))return s;
         return null;
@@ -87,6 +92,12 @@ final class AutoScanController {
             Receiver r=receivers[ch],peer=receivers[1-ch];Signal here=current(r);
             boolean healthy=healthy(r,now),peerHealthy=healthy(peer,now);
             boolean duplicate=healthy&&peerHealthy&&here.matches(peer.frequency,peer.rate);
+            // The demodulator lock is more reliable than a missing FFT detection.
+            if(r.locked&&here==null&&!anyBeaconFrequency(r.frequency)&&!failed.containsKey(r.frequency)
+                    &&(!peerHealthy||Math.abs(r.frequency-peer.frequency)>20||ch==0)){
+                r.missing=-1;
+                continue;
+            }
             if(healthy&&!here.beacon()&&(!duplicate||ch==0)){r.missing=-1;continue;}
             Signal target=null;
             for(Signal s:others)if(!(peerHealthy&&s.matches(peer.frequency,peer.rate))){target=s;break;}
@@ -102,6 +113,9 @@ final class AutoScanController {
         }
         if(!status.contains("wartet"))status="Automatik · Empfang halten";
         return null;
+    }
+    private boolean anyBeaconFrequency(int frequency){
+        return Math.abs(frequency-10491550)<120;
     }
     void rejected(int ch,long now){Receiver r=receivers[ch];if(r.pending!=null)failed.put(r.pending.frequency,now+RETRY_MS);r.pending=null;r.missing=now;}
 }

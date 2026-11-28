@@ -14,6 +14,7 @@ public final class ChatClient {
         void state(boolean online, String nickname, String detail);
         void message(JSONObject message, boolean history);
         void sent(String text, boolean success);
+        default void roster(JSONArray nicks) {}
     }
     private static final String ENDPOINT="https://eshail.batc.org.uk/wb/chat/socket.io/?EIO=4&transport=polling&room=eshail-wb";
     private final String endpoint;
@@ -122,7 +123,9 @@ public final class ChatClient {
             if(messages!=null)for(int i=Math.max(0,messages.length()-100);i<messages.length();i++)if(current(s))listener.message(messages.getJSONObject(i),true);
         }else if(name.equals("message")){if(current(s))listener.message(data,false);}
         if(name.equals("nicks")||name.equals("history")){
-            JSONArray nicks=data.optJSONArray("nicks");String wanted=desiredNick;
+            JSONArray nicks=data.optJSONArray("nicks");
+            if(nicks!=null&&current(s))listener.roster(nicks);
+            String wanted=desiredNick;
             boolean found=false;if(nicks!=null)for(int i=0;i<nicks.length();i++)if(wanted.equals(nicks.optString(i)))found=true;
             // A server nick-list confirms registration; HTTP success alone is insufficient.
             s.confirmedNick=!wanted.isEmpty()&&wanted.equals(s.requestedNick)&&found?wanted:"";

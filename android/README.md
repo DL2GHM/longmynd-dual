@@ -1,10 +1,3 @@
-# Longmynd Mobil 0.1.0-beta.39
-
-Android-Client fuer das Longmynd-Mobil-Relay. Android 8 oder neuer, ARM 32/64 Bit.
-Im Verbindungsfeld die Adresse des eigenen Raspberry Pi mit Port 8090 eintragen.
-Der Hostname raspberrypi.local dient als Voreinstellung.
-Build und Versionsverlauf stehen weiter unten.
-
 ## Android 0.1.0-beta.39 – K2-Ton beim Schreiben im Chat
 
 Die Chatansicht zeigt weiterhin K1. Wenn K2 vor dem Schreiben aktiv war, läuft seine Tonwiedergabe mit der eingestellten Lautstärke weiter. Die App blendet beim Tippen die K2-Videofläche aus und verbindet sie nach dem Schreiben wieder mit dem laufenden Player.
@@ -266,7 +259,7 @@ dann freigegeben, was insbesondere aelteren Geraeten hilft.
    (API 26). Fuer die Installation aus dem Downloadordner muss die jeweilige
    Dateiverwaltung/der Browser APK-Installationen erlauben.
 5. Mit dem Heim-WLAN verbinden, App oeffnen, Adresse
-   `http://raspberrypi.local:8090` eintragen und **Verbinden** waehlen.
+   `http://PI-IP:8090` eintragen und **Verbinden** waehlen.
 
 Der Dienst `longmynd-mobile.service` wird zusaetzlich installiert. Vorhandene
 OT-/Longmynd-/APRS-Dienste und ihre Konfiguration werden nicht ersetzt.
@@ -443,3 +436,8 @@ den betroffenen Kanal und schaltet den anderen nicht stumm. Tippen zeigt den
 Pegel, ohne die Mischung zu aendern. Taste "Mix"/"Stumm" schaltet die gesamte
 Mischung stumm bzw. wieder ein. In der Einzelansicht bleibt wie bisher nur
 der sichtbare Player aktiv; die Pegel beider Kanaele bleiben gespeichert.
+
+## APK-Signatur
+
+`build_apk.py` liest `LONGMYND_KEYSTORE_PASSWORD` aus der Umgebung.
+Bei einem abweichenden Schluesselpasswort auch `LONGMYND_KEY_PASSWORD` setzen.
