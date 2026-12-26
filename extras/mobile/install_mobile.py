@@ -47,7 +47,8 @@ def main():
             raise ValueError('Longmynd Dual is not installed')
         if not a.skip_deps:
             run(['apt-get','update'],admin=True)
-            run(['apt-get','install','-y','python3-aiohttp','python3-websockets'],admin=True)
+            run(['apt-get','install','-y','python3-aiohttp','python3-websockets','build-essential',
+                 'pkg-config','libavformat-dev','libavcodec-dev','libavutil-dev'],admin=True)
         run(['/usr/bin/python3','-c','import aiohttp;from websockets.legacy.client import connect'])
         stamp=datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f')
         release=PREFIX/'releases'/(VERSION+'-'+stamp);backup=PREFIX/'backups'/stamp
@@ -57,6 +58,12 @@ def main():
         enabled=run(['systemctl','is-enabled','--quiet',UNIT.name],check=False).returncode==0
         with tempfile.TemporaryDirectory(prefix='longmynd-mobile-') as td:
             tmp=Path(td)
+            helper=tmp/'longmynd-av1-remux'
+            flags=run(['pkg-config','--cflags','--libs','libavformat','libavcodec','libavutil'],capture=True).stdout.split()
+            run(['cc','-O2',ROOT/'longmynd-av1-remux.c','-o',helper,*flags])
+            probe=subprocess.run([helper],input=b'',capture_output=True,timeout=8)
+            if probe.returncode!=1 or b'Longmynd AV1:' not in probe.stderr:
+                raise ValueError('AV1-Selbsttest fehlgeschlagen')
             unit=f'''[Unit]
 Description=Longmynd Mobile local/VPN stream relay
 Wants=network-online.target longmynd-dual.service
@@ -78,6 +85,7 @@ WantedBy=multi-user.target
             run(['install','-d','-m','0755',release,backup],admin=True)
             for name in [*files,'SHA256SUMS']:
                 run(['install','-D','-m','0644',ROOT/name,release/name],admin=True)
+            run(['install','-m','0755',helper,release/helper.name],admin=True)
             if UNIT.exists():run(['cp','-a',UNIT,backup/UNIT.name],admin=True)
             if active:run(['systemctl','stop',UNIT.name],admin=True)
             try:
@@ -99,7 +107,7 @@ WantedBy=multi-user.target
         print('Longmynd Mobile installiert. App-Adresse: http://PI-IP:'+str(a.port))
         print('Status: systemctl status longmynd-mobile --no-pager -l')
         return 0
-    except (OSError,ValueError,KeyError,subprocess.CalledProcessError) as e:
+    except (OSError,ValueError,KeyError,subprocess.SubprocessError) as e:
         print('Installation abgebrochen:',e,file=sys.stderr);return 1
 
 if __name__=='__main__':raise SystemExit(main())

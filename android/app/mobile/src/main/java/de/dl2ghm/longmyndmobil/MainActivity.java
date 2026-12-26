@@ -56,6 +56,7 @@ public class MainActivity extends Activity {
     final FrameLayout[] panels=new FrameLayout[2];
     final TextView[] badges=new TextView[2],volumeHints=new TextView[2];
     final int[] volumes={0,0};
+    final String[] lastAutoBeaconMute=new String[2];
     boolean statusVisible=true,diagnosticsVisible=false;int viewMode=0;
     int fullscreenChannel=-1; // Temporary overlay; normal view preferences are never changed.
     Button statusButton,spectrumButton,audioButton,viewButton;
@@ -164,7 +165,7 @@ public class MainActivity extends Activity {
         root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(BG);root.setPadding(dp(4),dp(4),dp(4),dp(4));root.setFocusableInTouchMode(true);
         screen.addView(root,new FrameLayout.LayoutParams(-1,-1));
         // These controls live only on the separate configuration page.
-        address=field(getPreferences(0).getString("server",""));address.setHint("http://PI-IP:8090");
+        address=field(getPreferences(0).getString("server",""));address.setHint("http://Pi-IP:8090");
         address.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
         connection=label("Verbindung wird aufgebaut");
         hardware=new CheckBox(this);hardware.setText("Hardware-Decodierung (aus = Software)");hardware.setTextColor(GREEN);
@@ -557,8 +558,12 @@ public class MainActivity extends Activity {
             try{
                 if(!automatic||!foreground||gen!=generation||controller!=scan||!revision.equals(scanRevision))return;
                 String body=new JSONObject().put("frequency_khz",command.frequency).put("symbolrate_ksps",command.rate).toString();
-                requestAt(server,"/api/tune/"+command.channel,body,revision,false);
-                ui.post(()->{if(gen==generation&&controller==scan&&connected)restartPlayer(command.channel);});
+                JSONObject response=new JSONObject(requestAt(server,"/api/tune/"+command.channel,body,revision,false));
+                String mute=response.isNull("auto_beacon_mute")?null:response.getString("auto_beacon_mute");
+                ui.post(()->{if(gen==generation&&controller==scan&&connected){
+                    if(command.beacon)applyAutoBeaconMute(command.channel,mute);
+                    restartPlayer(command.channel);
+                }});
             }catch(Exception e){ui.post(()->{if(controller==scan)scan.rejected(command.channel,android.os.SystemClock.elapsedRealtime());});}
         });
     }
@@ -1092,6 +1097,11 @@ public class MainActivity extends Activity {
         if(audioButton!=null){audioButton.setText(mixMuted?"Stumm":"Mix");audioButton.setTextColor(mixMuted?Color.GRAY:GREEN);}
         getPreferences(0).edit().putBoolean("mixMuted",mixMuted).apply();
     }
+    void applyAutoBeaconMute(int ch,String event){
+        if(event!=null&&event.equals(lastAutoBeaconMute[ch]))return;
+        lastAutoBeaconMute[ch]=event;
+        if(volumes[ch]!=0){volumes[ch]=0;updateAudio();}
+    }
     void selectSpectrumSignal(int ch,int frequency,int rate,boolean manual){
         if(!connected)return;
         if(manual){
@@ -1218,6 +1228,7 @@ public class MainActivity extends Activity {
                 if(!controlPending&&controlAtRequest==controlChange)applyPolledControl(status);
                 for(int ch=0;ch<2;ch++)try{
                     JSONObject p=channels.getJSONObject(ch);String margin=p.isNull("margin_db")?"—":String.format(Locale.GERMAN,"%.1f",p.getDouble("margin_db"));
+                    if(!p.isNull("auto_beacon_mute"))applyAutoBeaconMute(ch,p.getString("auto_beacon_mute"));
                     String mer=p.isNull("mer_db")?"—":String.format(Locale.GERMAN,"%.1f",p.getDouble("mer_db"));
                     boolean locked=p.getBoolean("locked");String service=p.getString("service");
                     int currentFrequency=p.getInt("frequency_khz"),currentRate=p.getInt("symbolrate_ksps");
@@ -1280,7 +1291,7 @@ public class MainActivity extends Activity {
         if(fullscreenChannel>=0){toggleVideoFullscreen(fullscreenChannel);return;}
         finishAndRemoveTask();
     }
-    @Override protected void onStart(){super.onStart();foreground=true;if(chat!=null)chat.start();if(!connected)connect();else layoutChannels();immerse();}
+    @Override protected void onStart(){super.onStart();foreground=true;if(chat!=null)chat.start();if(connected)layoutChannels();else if(!address.getText().toString().trim().isEmpty())connect();immerse();}
     @Override protected void onStop(){
         foreground=false;
         if(!closing&&connected){

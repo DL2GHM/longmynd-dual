@@ -26,7 +26,7 @@ __MOBILE_ARCHIVE_BELOW__
 '''
 
 def build(output):
-    files={name:(ROOT/name).read_bytes() for name in ('relay.py','bridge.py','install_mobile.py','test_relay.py','test_install_mobile.py','README.md','LICENSE','build_installer.py','build_apk.py','spectrum.py','test_spectrum.py','fixtures/batc-fft.bin')}
+    files={name:(ROOT/name).read_bytes() for name in ('relay.py','longmynd_av1.py','longmynd-av1-remux.c','test_av1.py','bridge.py','install_mobile.py','test_relay.py','test_install_mobile.py','README.md','LICENSE','build_installer.py','build_apk.py','spectrum.py','test_spectrum.py','fixtures/batc-fft.bin')}
     for p in (ROOT/'app').rglob('*'):
         if not p.is_file() or any(x in ('.gradle','build') for x in p.relative_to(ROOT).parts) or p.name=='local.properties':continue
         files[p.relative_to(ROOT).as_posix()]=p.read_bytes()

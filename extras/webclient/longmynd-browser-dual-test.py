@@ -45,7 +45,7 @@ ACCOUNTS_JS = "(() => {\n  'use strict';\n  const byId = id => document.getEleme
 
 PAGE = '''<!doctype html>
 <html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DL2GHM · Zwei Empfänger im Browser</title><style>
+<title>Longmynd Dual · Zwei Empfänger im Browser</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101914;color:#e0f0e5;font:16px system-ui,sans-serif}
 main{max-width:1600px;margin:auto;padding:10px;height:100dvh;min-height:320px;display:flex;flex-direction:column}
 .channels{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:16px;flex:1 1 0;min-height:140px}.channel{min-width:0;min-height:0}
@@ -197,7 +197,7 @@ body.video-only .section-divider,body.video-only .channels::after{display:none}
 <section class="channel" aria-label="Empfänger 2"><div class="picture"><video id="video1" controls playsinline muted autoplay></video><span id="badge1" class="badge" style="color:#ffc669">M RX 2</span><span id="volume1" class="volume-toast" hidden role="status"></span><span id="state1" class="state video-state" role="status">Stream wird vorbereitet …</span>
 </div></section>
 <div class="rx-settings" id="rxSettings"><button id="settingsGear" class="rx-gear" type="button" aria-label="Einstellungen öffnen" aria-expanded="false" aria-controls="settingsMenu">⚙</button><div id="settingsMenu" class="rx-menu" aria-label="Einstellungen" hidden>
-<div class="settings-heading"><span>Einstellungen</span><small>V54.1</small></div><div class="global-slot"></div></div></div>
+<div class="settings-heading"><span>Einstellungen</span><small>V54.4</small></div><div class="global-slot"></div></div></div>
 </div>
 <div class="section-divider divider-video" aria-hidden="true"></div>
 <section id="spectrumPanel" aria-label="QO-100 Live-Spektrum">
@@ -218,7 +218,7 @@ body.video-only .section-divider,body.video-only .channels::after{display:none}
 <label>Symbolrate in kS/s<input id="tuneRate" type="number" min="33" max="27500" step="1" required placeholder="333"></label>
 <output id="tuneDialogState" role="status"></output><div class="dialog-actions"><button id="tuneSubmit" type="submit">Abstimmen</button><button id="tuneClose" type="button">Schließen</button></div></form></dialog>
 <dialog id="chatDialog" aria-labelledby="chatDialogTitle"><h2 id="chatDialogTitle">BATC-Chat-Anmeldung</h2>
-<label>Rufzeichen für den Chat<input id="chatCallsign" type="text" maxlength="20" autocomplete="off" placeholder="z. B. DL2GHM_Martin"></label>
+<label>Rufzeichen für den Chat<input id="chatCallsign" type="text" maxlength="20" autocomplete="off" placeholder="z. B. RUFZEICHEN_Name"></label>
 <label><input id="chatAutomatic" type="checkbox">Beim Öffnen der Seite im Chat anmelden</label>
 <output id="chatConnection" role="status">Nicht angemeldet</output>
 <div class="dialog-actions"><button id="chatLogin" type="button">Anmelden</button><button id="chatLogout" type="button" disabled>Abmelden</button><button id="chatClose" type="button">Schließen</button></div>
@@ -568,21 +568,25 @@ async function refresh(){
   }
   data.channels.forEach((status,index)=>{
    const channel=channels[index];if(!channel)return;
+   if(status.auto_beacon_mute&&status.auto_beacon_mute!==channel.lastAutoBeaconMute){
+    channel.lastAutoBeaconMute=status.auto_beacon_mute;
+    channel.wheelResume=null;channel.wheelRemainder=0;
+    channel.video.muted=true;channel.video.volume=0;saveVolume(index,0);
+   }
    const badge=document.getElementById('badge'+index);
    if(badge){
     const parts=[receiverModeLabel(data.scan)+' RX '+(index+1)];if(status.service)parts.push(status.service);
     if(status.frequency_khz)parts.push((status.frequency_khz/1000).toFixed(3)+' MHz');
     if(status.symbolrate_ksps)parts.push('SR '+status.symbolrate_ksps);
     if(status.mer_db!==null&&status.mer_db!==undefined)parts.push('MER '+Number(status.mer_db).toFixed(1)+' dB');
+    const codec = {av1:'AV1', h264:'H.264', hevc:'H.265', vvc:'H.266',
+                   mpeg1video:'MPEG-1', mpeg2video:'MPEG-2', mpeg4:'MPEG-4'}[status.source_codec];
+    if(codec)parts.push(codec);
     parts.push(status.locked&&Number.isFinite(status.margin_db)?'D '+status.margin_db.toFixed(1)+' dB':'D —');
     badge.textContent=parts.join(' · ');
     badge.title=[data.scan?.text,'D: rechnerische Empfangsreserve gegenüber der Referenzschwelle für Modulation/FEC'].filter(Boolean).join(' · ');
    }
    if(channel.url!==status.stream_url){reset(channel);channel.url=status.stream_url;channel.retries=0;}
-   if(status.video_codec==='vvc'){
-    if(channel.started)reset(channel);
-    channel.state.textContent='H.266 (VVC) · Wiedergabe im Webplayer nicht unterstützt';return;
-   }
    if(status.receiving===false||!status.running||!status.ready){
     if(channel.started)reset(channel);channel.state.textContent=status.reason||'Stream wird vorbereitet …';return;
    }
@@ -857,6 +861,7 @@ class AutoScan(threading.Thread):
         self.scan_revision = None
         self.scan_source = None
         self.last_browser_poll = float('-inf')
+        self.recent_locks = [None, None]
 
     def presence(self, identity=None, manual=False):
         with self.lock:
@@ -903,7 +908,7 @@ class AutoScan(threading.Thread):
 
     @staticmethod
     def beacon(signal):
-        return abs(signal['frequency_khz']-10491550) < 100
+        return abs(signal['frequency_khz']-10491550) < 120 and signal['symbolrate_ksps'] >= 1000
 
     def scan_spectrum(self):
         local = self.server.rtl_spectrum.snapshot()
@@ -961,16 +966,31 @@ class AutoScan(threading.Thread):
                 self.lost = [None, None]
                 self.pending_until = [0, 0]
             self.was_running = True
-            playback = json.loads(self.server.stream_status)['channels']
-            self.select(now, spectrum['signals'], receivers, playback)
+            self.select(now, spectrum['signals'], receivers)
 
-    def select(self, now, signals, receivers, playback):
+    def in_recent_lock(self, signal, now):
+        # A fading flank can move the FFT centre without introducing a new carrier.
+        for lock in self.recent_locks:
+            if lock is None:
+                continue
+            frequency, rate, last_seen = lock
+            if now-last_seen < 10 and abs(signal['frequency_khz']-frequency) <= rate//2+max(8,rate//10):
+                return True
+        return False
+
+    def select(self, now, signals, receivers):
+        for index, receiver in enumerate(receivers):
+            frequency = receiver.get('frequency_khz', 0)
+            rate = receiver.get('symbolrate_ksps', 0)
+            if (receiver.get('online') and receiver.get('locked') and
+                    10490500 <= frequency <= 10499500 and 33 <= rate <= 27500):
+                self.recent_locks[index] = frequency, rate, now
         for signal in signals:
             if not 33 <= signal['symbolrate_ksps'] <= 27500:
                 continue
             record = next((item for item in self.records if self.same(item['signal'], signal)), None)
             if record is None:
-                record = dict(signal=signal, seen=now, blocked=False, retry=0)
+                record = dict(signal=signal, seen=now, retry=0)
                 self.records.append(record)
             record['signal'], record['seen'] = signal, now
         for index, receiver in enumerate(receivers):
@@ -982,20 +1002,17 @@ class AutoScan(threading.Thread):
                 if 10490500 <= frequency <= 10499500 and 33 <= rate <= 27500:
                     measured = dict(frequency_khz=frequency, symbolrate_ksps=rate)
                     if record is None:
-                        record = dict(signal=measured, seen=now, blocked=False, retry=0)
+                        record = dict(signal=measured, seen=now, retry=0)
                         self.records.append(record)
                     record['seen'], record['retry'], record['measured'] = now, 0, measured
-            # The output codec must belong to this receiver's current frequency.
-            output = playback[index]
-            if (record and output.get('video_codec') == 'vvc' and receiver.get('locked') and
-                    self.same(record['signal'], output)):
-                record['blocked'] = True
             if self.slots[index] is None and record:
                 self.slots[index] = record
         self.records = [record for record in self.records if now-record['seen'] <= 10]
         available = [item for item in self.records if now-item['seen'] < 2 and
-                     not item['blocked'] and now >= item['retry']]
-        senders = [item for item in available if not self.beacon(item['signal'])]
+                     now >= item['retry']]
+        senders = [item for item in available if not self.beacon(item['signal'])
+                   and not self.in_recent_lock(item.get('measured', item['signal']), now)
+                   and not self.in_recent_lock(item['signal'], now)]
         pool = senders if len(senders) >= 2 else senders + [item for item in available if self.beacon(item['signal'])]
         self.message = 'Scan läuft · Empfang halten'
         order = [index for index in range(2) if self.slots[index] is None or
@@ -1008,9 +1025,8 @@ class AutoScan(threading.Thread):
                 continue
             healthy = (current is not None and
                        receiver.get('online') and receiver.get('locked') and
-                       self.same(current['signal'], receiver) and not current['blocked'])
-            blocked = current is not None and current['blocked']
-            if not healthy and current is not None and not blocked:
+                       self.same(current['signal'], receiver))
+            if not healthy and current is not None:
                 if self.lost[index] is None:
                     self.lost[index] = now
                 if now-self.lost[index] < 10:
@@ -1028,7 +1044,8 @@ class AutoScan(threading.Thread):
             if (healthy and not self.beacon(current['signal']) and
                     (other is None or not self.same(current['signal'], other['signal']))):
                 continue
-            if healthy and current in choices:
+            if healthy and current in choices and not any(
+                    item is not current and not self.beacon(item['signal']) for item in choices):
                 continue
             choices = [item for item in choices if item is not current]
             if not choices:
@@ -1105,7 +1122,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def request_user(self):
         accounts = self.server.accounts
         if self.home_client() and self.cookie_value('longmynd_home_logout') != '1':
-            account = accounts.get('dl2ghm')
+            account = accounts.get(self.server.home_admin)
             if account is not None and account['role'] == 'admin' and account['active']:
                 return dict(name=account['name'], role='admin', token=self.server.home_chef_token)
         return accounts.session(self.session_id())
@@ -1266,6 +1283,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                         self.server.viewers.touch(visitor, user)
             data = json.loads(self.server.stream_status)
             data['scan'] = self.server.scanner.snapshot()
+            stamp, receivers = self.server.scanner.poller.latest
+            if receivers is not None and time.monotonic()-stamp < 4:
+                for status, receiver in zip(data['channels'], receivers):
+                    status['auto_beacon_mute'] = receiver.get('auto_beacon_mute')
             self.json_response(200, data, cookies)
             return
         if path=='/api/spectrum':
@@ -1280,7 +1301,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             spectrum['tuners']=json.loads(self.server.stream_status)['channels']
             self.json_response(200,spectrum)
             return
-        allowed=path in ('/','/index.html','/hls.min.js','/HLS-LICENSE.txt','/socket.io.min.js','/SOCKETIO-LICENSE.txt','/spectrum.js','/chat.js','/tuning.js','/accounts.js') or re.fullmatch(r'/rx[12]/g[0-9a-f]+-[0-9]+/(?:stream\.m3u8|segment-[0-9]+\.ts)',path)
+        allowed=path in ('/','/index.html','/hls.min.js','/HLS-LICENSE.txt','/socket.io.min.js','/SOCKETIO-LICENSE.txt','/spectrum.js','/chat.js','/tuning.js','/accounts.js') or re.fullmatch(r'/rx[12]/g[0-9a-f]+-[0-9]+/(?:stream\.m3u8|init\.mp4|segment-[0-9]+\.(?:ts|m4s))',path)
         if not allowed:self.send_error(404);return
         super().do_GET()
 
@@ -1322,29 +1343,35 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def guess_type(self,path):
         if path.endswith('.m3u8'):return 'application/vnd.apple.mpegurl'
         if path.endswith('.ts'):return 'video/mp2t'
+        if path.endswith(('.m4s','.mp4')):return 'video/mp4'
         if path.endswith('.js'):return 'text/javascript'
         return super().guess_type(path)
     def log_message(self,format,*args):
         if len(args)<2 or str(args[1])!='200':super().log_message(format,*args)
 
 
-# Automatic MPEG-2 video conversion for browser HLS
+# Automatic MPEG-2 and VVC video conversion for browser HLS
+# AV1 input from the relay uses fragmented MP4
+BROWSER_TRANSCODE_CODECS = {'mpeg2video': 'MPEG-2', 'vvc': 'H.266 (VVC)'}
+
 def stream_command(source,directory,extended_probe=False,keyframe_segments=True,transcode=False,bake_hd=False,
-                   fallback_field=None, mpeg2=False):
+                   fallback_field=None, browser_codec=None, av1=False):
     # keyframe_segments is retained for compatibility; clean segment boundaries are now mandatory.
     probe_duration, probe_size = ('10000000', '5000000') if extended_probe else ('3000000', '1000000')
     video_options = ['-c:v','copy']
     hls_flags = 'delete_segments+temp_file'
-    if fallback_field is not None and not mpeg2:
+    if av1:
+        hls_flags += '+independent_segments'
+    elif fallback_field is not None and not browser_codec:
         video_options = [
             '-vf',f'field={fallback_field},fps=20,scale=640:360:flags=fast_bilinear,setsar=1',
             '-c:v','libx264','-preset','ultrafast','-pix_fmt','yuv420p','-g','20','-sc_threshold','0',
         ]
-    elif transcode or bake_hd or mpeg2:
+    elif transcode or bake_hd or browser_codec:
         video_filter = 'fps=25'
         if not bake_hd:
             video_filter += ',scale=854:480:force_original_aspect_ratio=decrease:force_divisible_by=2'
-        if mpeg2:
+        if browser_codec == 'mpeg2video':
             video_filter = 'bwdif=mode=send_frame:deint=interlaced,' + video_filter
         video_options = [
             '-vf',video_filter,
@@ -1353,16 +1380,19 @@ def stream_command(source,directory,extended_probe=False,keyframe_segments=True,
         ]
         if bake_hd:
             video_options.extend(['-crf','19'])
+    segment_name = 'segment-%06d.m4s' if av1 else 'segment-%06d.ts'
+    segment_options = ['-hls_segment_type','fmp4','-hls_fmp4_init_filename','init.mp4'] if av1 else []
     return ['ffmpeg','-hide_banner','-nostdin','-nostats','-loglevel','level+info',
             '-analyzeduration',probe_duration,'-probesize',probe_size,'-i',source,
             '-map','0:v:0','-map','0:a:0?',*video_options,
-            '-c:a','aac','-b:a','96k','-ac','2','-ar','48000','-sn','-dn',
+            *(['-c:a','copy'] if av1 else ['-c:a','aac','-b:a','96k','-ac','2','-ar','48000']),
+            '-sn','-dn',
             '-f','hls','-hls_time','1','-hls_list_size','12','-hls_delete_threshold','3',
-            '-hls_flags',hls_flags,
-            '-hls_segment_filename',str(directory/'segment-%06d.ts'),str(directory/'stream.m3u8')]
+            '-hls_flags',hls_flags,*segment_options,
+            '-hls_segment_filename',str(directory/segment_name),str(directory/'stream.m3u8')]
 
 
-def relay_ffmpeg_log(pipe, missing_size, vvc_output, source_field, input_video):
+def relay_ffmpeg_log(pipe, missing_size, source_field, input_video):
     reading_output = False
     first_input_video = True
     with pipe:
@@ -1373,11 +1403,7 @@ def relay_ffmpeg_log(pipe, missing_size, vvc_output, source_field, input_video):
                 video = re.search(r'\sStream #0:\d+.*?: Video:\s+(\w+)', line)
                 if video:
                     input_video.append(video[1])
-            if line.startswith('[info] Output #0, hls,'):
-                reading_output = True
-            elif reading_output and re.match(r'^\[info\]\s+Stream #0:0: Video: vvc\b', line):
-                vvc_output.set()
-            elif not reading_output and first_input_video and re.match(r'^\[info\]\s+Stream #0:\d+.*?: Video:', line):
+            if not reading_output and first_input_video and re.match(r'^\[info\]\s+Stream #0:\d+.*?: Video:', line):
                 first_input_video = False
                 if re.search(r'Video: h264\b', line):
                     field = re.search(r'\b(top|bottom) first\b', line)
@@ -1460,7 +1486,10 @@ class Channel:
         self.index=index;self.root=root/('rx'+str(index+1));self.root.mkdir()
         self.source=relay.rstrip('/')+'/live/'+str(index)+'.ts'
         self.transcode = transcode
-        self.mpeg2 = False
+        self.browser_codec = None
+        self.av1 = False
+        self.source_codec = None
+        self.probing_since = None
         self.transcode_a71a = transcode_a71a
         self.session=session;self.generation=0;self.process=None;self.directory=None
         self.started=0;self.retry_at=0;self.restart_at=None;self.failures=0
@@ -1470,7 +1499,7 @@ class Channel:
         self.source_field = []
         self.fallback_field = None
         self.missing_size = threading.Event()
-        self.vvc_output = threading.Event()
+        self.input_video = []
         self.playlist_stamp = None
         self.playlist_cache = (1.0, None)
         self.format_probe = None
@@ -1503,7 +1532,7 @@ class Channel:
         if not status.get('online') or not status.get('locked'):
             if self.lost_since is None:self.lost_since=now
             if now-self.lost_since>=1.5:
-                self.mpeg2 = False
+                self.browser_codec = None
                 if self.receiving is not False:print('Kanal '+str(self.index+1)+': Empfangs-Lock verloren.',flush=True)
                 self.receiving=False;self.reason='Empfänger sucht ein Signal …';self.restart_at=None
                 self.fallback_field = None
@@ -1514,12 +1543,20 @@ class Channel:
         except (KeyError,TypeError,ValueError):return
         recovered=self.receiving is False or (self.lost_since is not None and now-self.lost_since>=1.5)
         self.receiving=True;self.lost_since=None
-        format_changed = self.bake_hd(self.signature) != self.bake_hd(current)
+        self.source_codec = status.get('video_codec')
+        if status.get('av1_mode') == 'testing' and not self.source_codec:
+            if self.probing_since is None:
+                self.probing_since = now
+        else:
+            self.probing_since = None
+        av1 = self.source_codec == 'av1'
+        format_changed = (self.bake_hd(self.signature) != self.bake_hd(current) or self.av1 != av1)
+        self.av1 = av1
         if ((self.signature is not None and (self.changed(self.signature,current) or recovered))
                 or (format_changed and self.process is not None)):
             cause='Empfangs-Lock wieder da' if recovered else 'Programmwechsel '+str(self.signature)+' → '+str(current)
             print('Kanal '+str(self.index+1)+': '+cause,flush=True)
-            self.mpeg2 = False
+            self.browser_codec = None
             self.restart_at=now+0.7;self.reason='Programmwechsel · Stream wird neu aufgebaut …'
             self.fallback_field = None
         self.signature=current
@@ -1542,7 +1579,7 @@ class Channel:
                 elif line.startswith('#EXTINF:'):
                     length = float(line.split(':', 1)[1].split(',', 1)[0])
                     positive_length = math.isfinite(length) and length > 0
-                elif re.fullmatch(r'segment-[0-9]+[.]ts', line):
+                elif re.fullmatch(r'segment-[0-9]+[.](?:ts|m4s)', line):
                     if positive_length:
                         segment = self.directory/line
                     positive_length = False
@@ -1590,8 +1627,9 @@ class Channel:
                 except (ValueError, TypeError, AttributeError):
                     detected = None
                 if detected is not None:
-                    if detected[0][0] == 'mpeg2video' and not self.mpeg2:
-                        self.input_video.append('mpeg2video')
+                    codec = detected[0][0]
+                    if codec in BROWSER_TRANSCODE_CODECS and codec != self.browser_codec:
+                        self.input_video.append(codec)
                     if self.format_signature is None:
                         self.format_signature = detected
                     elif detected == self.format_signature:
@@ -1651,21 +1689,23 @@ class Channel:
         self.format_seen_segment = None
         self.format_probe_at = now
         self.missing_size = threading.Event()
-        self.vvc_output = threading.Event()
         self.source_field = []
         self.input_video = []
         bake_hd = self.bake_hd(self.signature)
         self.process = subprocess.Popen(
             stream_command(self.source, self.directory, self.extended_probe,
-                           transcode=self.transcode, bake_hd=bake_hd, fallback_field=self.fallback_field, mpeg2=self.mpeg2),
+                           transcode=self.transcode, bake_hd=bake_hd, fallback_field=self.fallback_field,
+                           browser_codec=self.browser_codec, av1=self.av1),
             stderr=subprocess.PIPE, text=True, errors='replace',
         )
         threading.Thread(target=relay_ffmpeg_log,
-                         args=(self.process.stderr, self.missing_size, self.vvc_output, self.source_field, self.input_video),
+                         args=(self.process.stderr, self.missing_size, self.source_field, self.input_video),
                          daemon=True).start()
         self.started=now;self.reason='Neues Video wird gepuffert …';self.ready_reported=False
         print('Kanal '+str(self.index+1)+': Stream '+str(self.generation)+' gestartet, FFmpeg PID '+str(self.process.pid),flush=True)
-        if bake_hd:
+        if self.av1:
+            print(f'Kanal {self.index + 1}: AV1 · Originalvideo als fMP4', flush=True)
+        elif bake_hd:
             print(f'Kanal {self.index + 1}: A71A · H.264 mit 25 Bildern/s', flush=True)
 
     def age(self):
@@ -1683,18 +1723,21 @@ class Channel:
             self.retire(now);self.restart_at=None;self.retry_at=now;self.failures=0
             self.extended_probe = False
         if self.process is not None:
-            self.check_media_format(now)
-            if (self.input_video and not self.transcode and not self.bake_hd(self.signature)
+            if not self.av1:
+                self.check_media_format(now)
+            if (not self.av1 and self.input_video and not self.transcode and not self.bake_hd(self.signature)
                     and self.lost_since is None):
-                mpeg2 = self.input_video[-1] == 'mpeg2video'
-                if mpeg2 != self.mpeg2:
-                    self.mpeg2 = mpeg2
+                input_codec = self.input_video[-1]
+                browser_codec = input_codec if input_codec in BROWSER_TRANSCODE_CODECS else None
+                if browser_codec != self.browser_codec:
+                    self.browser_codec = browser_codec
                     self.retire(now)
                     self.restart_at = None
                     self.start_stream(now)
-                    if mpeg2:
-                        self.reason = 'MPEG-2-Video wird für den Browser umgewandelt …'
-                        print(f'Kanal {self.index+1}: MPEG-2-Video → H.264.', flush=True)
+                    if browser_codec:
+                        label = BROWSER_TRANSCODE_CODECS[browser_codec]
+                        self.reason = f'{label} wird für den Browser umgewandelt …'
+                        print(f'Kanal {self.index+1}: {label} → H.264.', flush=True)
                     return
             if self.restart_at is not None:
                 return
@@ -1729,15 +1772,24 @@ class Channel:
                 if not self.ready_reported:
                     self.ready_reported=True;print('Kanal '+str(self.index+1)+': Videosegmente bereit.',flush=True)
                 if now-self.started>10:self.failures=0
-        if self.process is None and now>=self.retry_at:self.start_stream(now)
+        if self.process is None and now >= self.retry_at:
+            if self.probing_since is not None and now-self.probing_since < 5:
+                self.reason = 'Videocodec wird geprüft …'
+                return
+            self.start_stream(now)
 
     def snapshot(self):
         age=self.age();running=self.process is not None and self.process.poll() is None
         switching=self.restart_at is not None
-        return dict(index=self.index,running=running,ready=running and age is not None and not switching and self.receiving is not False,
-                    video_codec=('vvc' if self.vvc_output.is_set() else
-                                 self.format_signature[0][0] if self.format_signature else None)
-                                if running and not switching and self.receiving is not False else None,
+        active = running and not switching and self.receiving is not False
+        codec = ('av1' if self.av1 else self.format_signature[0][0] if self.format_signature else None) if active else None
+        pending_vvc = (self.browser_codec != 'vvc' and not self.transcode and not self.bake_hd(self.signature)
+                       and bool(self.input_video) and self.input_video[-1] == 'vvc')
+        return dict(index=self.index,running=running,
+                    ready=active and age is not None and not pending_vvc and codec != 'vvc',
+                    video_codec=codec,
+                    source_codec=(self.source_codec or (self.input_video[-1] if self.input_video else None))
+                                 if self.receiving is True and not switching else None,
                     target_duration=self.playlist_info()[0],
                     age_seconds=round(age,1) if age is not None else None,receiving=self.receiving,
                     stream_url=('rx'+str(self.index+1)+'/'+self.directory.name+'/stream.m3u8') if self.directory is not None else None,
@@ -1762,12 +1814,14 @@ def main():
     parser.add_argument('--control', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--users-db', type=Path, default=Path(__file__).resolve().with_name('longmynd-users.sqlite3'))
     parser.add_argument('--init-admin', metavar='BENUTZERNAME', help='Chef-Konto am Pi anlegen oder Passwort setzen')
+    parser.add_argument('--home-admin', default='dl2ghm', help='Vorhandenes Administratorkonto für --home-chef-net')
     parser.add_argument('--home-chef-net', metavar='NETZ/CIDR', help='Chef-Zugang für ein privates IPv4-Heimnetz')
     parser.add_argument('--keyframe-segments', action='store_true', help=argparse.SUPPRESS)
     parser.add_argument('--transcode-rx1', action='store_true', help='Browser-Test: RX 1 als H.264 mit 25 Bildern/s neu codieren')
     parser.add_argument('--transcode-a71a', action='store_true', help='A71A auf beiden Empfängern bei Originalauflösung mit 25 Bildern/s neu codieren')
     parser.add_argument('--auto-scan', action='store_true', help='Zuschauer-Automatik mit Vorrang für Web und Android')
     args = parser.parse_args()
+    home_admin = account_name(args.home_admin)
     home_chef_net = None
     if args.home_chef_net:
         try:
@@ -1787,9 +1841,9 @@ def main():
         print(f'Chef-Konto {name} ist bereit.')
         return 0
     if home_chef_net is not None:
-        chef = accounts.get('dl2ghm')
+        chef = accounts.get(home_admin)
         if chef is None or chef['role'] != 'admin' or not chef['active']:
-            parser.error('Zuerst das aktive Chef-Konto mit --init-admin dl2ghm anlegen.')
+            parser.error(f'Zuerst das aktive Chef-Konto mit --init-admin {home_admin} anlegen.')
     if not shutil.which('ffmpeg') or not shutil.which('ffprobe'):parser.error('FFmpeg/ffprobe fehlt: sudo apt install ffmpeg')
     if not 1024<=args.port<=65535:parser.error('Ungültiger Port')
     url=urlsplit(args.relay)
@@ -1814,6 +1868,7 @@ def main():
             server.daemon_threads=True;server.timeout=0.2
             server.accounts = accounts
             server.viewers = OnlineViewers()
+            server.home_admin = home_admin
             server.home_chef_net = home_chef_net
             server.home_chef_token = secrets.token_urlsafe(24)
             server.control_hosts={'localhost','127.0.0.1',socket.gethostname().lower(),socket.getfqdn().lower(),socket.gethostname().lower()+'.local'}
@@ -1832,7 +1887,7 @@ def main():
             scanner = AutoScan(server, poller, spectrum, args.auto_scan)
             server.scanner = scanner
             scanner.start()
-            print('Longmynd Webclient V54.1',flush=True)
+            print('Longmynd Webclient V54.4',flush=True)
             print('Zuschauen als Gast · Empfängersteuerung nach Anmeldung', flush=True)
             if home_chef_net is not None:
                 print(f'Chef-Freigabe im Heimnetz {home_chef_net}', flush=True)
