@@ -1,0 +1,10 @@
+Longmynd Mobil
+Eigene App-Quellen: GPL-3.0-or-later, siehe Longmynd-LICENSE.txt.
+Basis: https://github.com/DL2GHM/longmynd-dual/tree/dac43ec1a1f6ff0393fcb6e00faa3c1dd22fa086
+Den beigelegten Quellpatch vom Stammverzeichnis anwenden.
+Build: Gradle 8.11.1, Android SDK 36, android/app, :mobile:assembleRelease (unsigniert).
+
+libVLC: VideoLAN, LGPL-2.1-or-later, org.videolan.android:libvlc-all:4.0.0-eap29.
+Android-Quellen: https://code.videolan.org/videolan/vlc-android
+Native VLC-Quellen: https://code.videolan.org/videolan/vlc
+Artefakte: https://repo.maven.apache.org/maven2/org/videolan/android/libvlc-all/4.0.0-eap29/
