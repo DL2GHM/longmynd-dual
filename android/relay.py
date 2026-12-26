@@ -15,6 +15,7 @@ from aiohttp import web
 from websockets.legacy.client import connect
 from bridge import TSFramer, link_margin
 from spectrum import Spectrum
+from longmynd_av1 import Av1Stream, receiver_codec
 
 LOG=logging.getLogger('longmynd-mobile')
 VERSION='0.1.0-beta.2'
@@ -32,6 +33,8 @@ class Relay:
             if not ipaddress.IPv4Address(ch['ts_ip']).is_multicast:raise ValueError('Multicast required')
         self.framers=[TSFramer(),TSFramer()]
         self.clients=[set(),set()];self.packets=[{},{}];self.updated=[0.,0.]
+        self.av1 = [Av1Stream(ch + 1, self.clients[ch], lambda data, ch=ch: self.broadcast(ch, data))
+                    for ch in range(2)]
         self.tasks=[];self.transports=[];self.control_locks=[asyncio.Lock(),asyncio.Lock()]
         self.nominal_sr=[ch['symbolrate_ksps'] for ch in self.channels]
         self.spectrum=Spectrum()
@@ -40,6 +43,7 @@ class Relay:
         self.scan_control = dict(owner='manual', client='', revision=secrets.token_hex(16))
         self.shared_control_used = False
         self.android_control_seen = 0.0
+        self.auto_beacon_mute = [None, None]
 
     def select_scan_control(self, owner, client=''):
         self.shared_control_used = True
@@ -107,7 +111,7 @@ class Relay:
         return request.remote not in ('127.0.0.1', '::1', None)
 
     def feed(self,ch,data):
-        for payload in self.framers[ch].feed(data):self.broadcast(ch,payload)
+        for payload in self.framers[ch].feed(data):self.av1[ch].feed(payload)
 
     def broadcast(self,ch,data):
         for queue in tuple(self.clients[ch]):
@@ -122,7 +126,7 @@ class Relay:
             await asyncio.sleep(.02)
             for ch,framer in enumerate(self.framers):
                 payload=framer.flush()
-                if payload:self.broadcast(ch,payload)
+                if payload:self.av1[ch].feed(payload)
 
     async def monitor(self,ch):
         while True:
@@ -167,6 +171,7 @@ class Relay:
         await asyncio.gather(*self.tasks,return_exceptions=True);self.tasks.clear()
         for transport in self.transports:transport.close()
         self.transports.clear()
+        await asyncio.gather(*(route.close() for route in self.av1))
         for clients in self.clients:
             for queue in tuple(clients):
                 while not queue.empty():queue.get_nowait()
@@ -182,6 +187,10 @@ class Relay:
             fresh=self.updated[ch]>0 and now-self.updated[ch]<2
             locked=fresh and rx.get('demod_state') in (3,4)
             channels.append(dict(index=ch,online=fresh,locked=locked,
+                video_codec=("av1" if self.av1[ch].signature is not None else
+                             self.av1[ch].probe.video_codec or receiver_codec(ts, False)) if locked else None,
+                **self.av1[ch].status(),
+                auto_beacon_mute=self.auto_beacon_mute[ch],
                 frequency_khz=round(float(rx.get('frequency',0)))+9750000,
                 symbolrate_ksps=round(float(rx.get('symbolrate',0))/1000),
                 mer_db=float(rx.get('mer',0))/10 if fresh else None,
@@ -243,24 +252,37 @@ class Relay:
                     if expected != self.scan_control:
                         raise web.HTTPConflict(text='Control changed')
                     await ws.send(f'C{freq},{sr}')
+                    # Send one event for an accepted automatic tune, never for a manual tune.
+                    automatic_beacon = (web_auto or revision is not None) and abs(sky-10491550)<120 and sr>=1000
+                    mute = secrets.token_hex(16) if automatic_beacon else None
+                    self.auto_beacon_mute[ch] = mute
+            self.av1[ch].reset()
             self.nominal_sr[ch]=sr
             LOG.info('Channel %d tuned: %d kHz, %d kS/s',ch+1,sky,sr)
         except (OSError,TimeoutError):raise web.HTTPBadGateway(text='Receiver unreachable')
-        return web.json_response({'accepted':True})
+        return web.json_response({'accepted':True, 'auto_beacon_mute':mute})
 
     async def stream(self,request):
         ch=int(request.match_info['channel'])
         if ch not in (0,1):raise web.HTTPNotFound()
+        route = self.av1[ch]
+        mp4 = request.path.endswith('.mp4')
+        if route.signature is not None and not mp4:
+            raise web.HTTPFound(location=f'/live/{ch}.mp4', headers={'Cache-Control': 'no-store'})
+        if mp4 and route.signature is None:
+            raise web.HTTPServiceUnavailable(text='AV1 source changed')
         if len(self.clients[ch])>=8:raise web.HTTPServiceUnavailable(text='Too many viewers')
-        queue=asyncio.Queue(maxsize=128);self.clients[ch].add(queue)
+        queue=asyncio.Queue(maxsize=8 if mp4 else 128);self.clients[ch].add(queue)
+        if mp4:
+            route.seed(queue)
         if self.external_client(request):
             self.native_streams.add(queue)
-        response=web.StreamResponse(headers={'Content-Type':'video/mp2t','Cache-Control':'no-store',
+        response=web.StreamResponse(headers={'Content-Type':'video/mp4' if mp4 else 'video/mp2t','Cache-Control':'no-store',
                                             'X-Content-Type-Options':'nosniff'})
         try:
             await response.prepare(request)
             while True:
-                try:data=await asyncio.wait_for(queue.get(),10)
+                try:data=await asyncio.wait_for(queue.get(),26 if mp4 else 10)
                 except asyncio.TimeoutError:break
                 if data is None:break
                 await asyncio.wait_for(response.write(data),3)
@@ -268,6 +290,8 @@ class Relay:
         finally:
             self.clients[ch].discard(queue)
             self.native_streams.discard(queue)
+            if mp4 and not self.clients[ch] and not route.trial:
+                route.stop()
         return response
 
 def make_app(relay):
@@ -277,6 +301,7 @@ def make_app(relay):
     app.router.add_get('/api/spectrum',relay.spectrum_status)
     app.router.add_post('/api/tune/{channel:[01]}',relay.tune)
     app.router.add_get('/live/{channel:[01]}.ts',relay.stream)
+    app.router.add_get('/live/{channel:[01]}.mp4',relay.stream)
     app.on_startup.append(relay.start);app.on_cleanup.append(relay.close)
     return app
 

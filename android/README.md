@@ -1,3 +1,11 @@
+# Longmynd Mobil · Android 0.1.0-beta.52
+
+Beim automatischen Rücksprung zur Bake wird nur der jeweilige Kanal stummgeschaltet. Man kann den Ton anschließend wieder einschalten. Der Scanner reserviert den zuletzt empfangenen Bereich kurzzeitig, damit der zweite Empfänger keine abfallende Signalflanke als neue Station übernimmt.
+
+Beim ersten Start die Adresse des [Mobil-Relays](../extras/mobile/README-PI.md) eintragen, beispielsweise `http://hampi.local:8090`. Die neue App enthält keine voreingestellte Pi-Adresse. Für das gemeinsame Steuern von Webclient und App bitte auch das Relay aktualisieren.
+
+Die Versionsangabe gilt für den Android-Quellcode in diesem Ordner. Der AV1- und H.266-Stand V54.4 bezieht sich auf den Pi und seinen Webclient. Ältere Build- und Versionshinweise folgen unten.
+
 ## Android 0.1.0-beta.39 – K2-Ton beim Schreiben im Chat
 
 Die Chatansicht zeigt weiterhin K1. Wenn K2 vor dem Schreiben aktiv war, läuft seine Tonwiedergabe mit der eingestellten Lautstärke weiter. Die App blendet beim Tippen die K2-Videofläche aus und verbindet sie nach dem Schreiben wieder mit dem laufenden Player.

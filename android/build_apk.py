@@ -25,7 +25,7 @@ if (P/'res').exists(): shutil.copytree(P/'res', W/'res', dirs_exist_ok=True)
 run(B/'aapt2','compile','--dir',W/'res','-o',W/'resources.zip')
 manifest=W/'AndroidManifest.xml';manifest.write_text((P/'AndroidManifest.xml').read_text().replace('<manifest ', '<manifest package="de.dl2ghm.longmyndmobil" ',1))
 run(B/'aapt2','link','-I',A,'--manifest',manifest,'--java',W/'gen','--custom-package','org.videolan',
- '--min-sdk-version','26','--target-sdk-version','35','--version-code','51','--version-name','0.1.0-beta.51','-o',W/'base.apk',W/'resources.zip')
+ '--min-sdk-version','26','--target-sdk-version','35','--version-code','52','--version-name','0.1.0-beta.52','-o',W/'base.apk',W/'resources.zip')
 sources=[*P.rglob('*.java'),*(W/'gen').rglob('*.java')]
 compiler=[J/'javac'] if (J/'javac').exists() else [J/'java','com.sun.tools.javac.Main']
 # Some runtime JDKs omit ct.sym; preserve Java 17 bytecode in that case.

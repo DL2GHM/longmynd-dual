@@ -1,8 +1,8 @@
 {
-  "version": "0.1.0-beta.51",
-  "versionCode": 51,
-  "source_base": "0.1.0-beta.50",
-  "changes": "Claim Android automation on startup, including while Web automation is active.",
+  "version": "0.1.0-beta.52",
+  "versionCode": 52,
+  "source_base": "0.1.0-beta.51",
+  "changes": "Mute the receiver when auto-tuning to the beacon. Ignore FFT fragments inside a recently locked passband.",
   "device_test_performed": false,
   "pi_update_required": true,
   "libvlc_version": "3.6.5",
