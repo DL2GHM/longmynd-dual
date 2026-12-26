@@ -1,5 +1,12 @@
 # Changelog
 
+## 26. Dezember 2026 · Longmynd Mobil Beta 56
+
+- Android-Quellen aus dem mit der signierten APK ausgelieferten Patch wiederhergestellt. Der Pi und der Webclient bleiben unverändert.
+- Player auf libVLC 4.0.0-eap29 umgestellt. Die App zeigt den Videocodec und stellt die Lautstärke für jeden Empfänger beim Start und beim Wechsel der Tonspur erneut ein.
+- AudioTrack ist die Standardausgabe. OpenSL ES lässt sich in den Einstellungen auswählen.
+- Die Android-Paketkennung lautet `de.dl2ghm.longmyndmobil.codectest`. [Hinweise zu Installation, Quellen und Unterschieden zu Beta 52](android/README.md).
+
 ## 26. Dezember 2026 · Web V54.4 und Android-Quellen Beta 52
 
 - Webclient und Relay erkennen AV1 mit und ohne Kennung. H.266 kann über FFmpeg als H.264 für den Browser bereitgestellt werden.

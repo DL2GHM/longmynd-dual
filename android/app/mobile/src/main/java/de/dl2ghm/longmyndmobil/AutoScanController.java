@@ -18,7 +18,6 @@ final class AutoScanController {
     }
     static final class Receiver {
         int frequency,rate;boolean locked;long received=-100000,missing=-1;
-        int lockedFrequency,lockedRate;long lockedAt=-100000;
         Signal pending;long requested;
     }
     final Receiver[] receivers={new Receiver(),new Receiver()};
@@ -28,18 +27,14 @@ final class AutoScanController {
     AutoScanController(){}
     AutoScanController(AutoScanController previous){
         signals=new ArrayList<>(previous.signals);spectrumAt=previous.spectrumAt;failed.putAll(previous.failed);
-        for(int ch=0;ch<2;ch++){
-            Receiver old=previous.receivers[ch],r=receivers[ch];
-            r.frequency=old.frequency;r.rate=old.rate;r.locked=old.locked;r.received=old.received;
-            r.lockedFrequency=old.lockedFrequency;r.lockedRate=old.lockedRate;r.lockedAt=old.lockedAt;
-        }
+        for(int ch=0;ch<2;ch++){Receiver old=previous.receivers[ch],r=receivers[ch];r.frequency=old.frequency;r.rate=old.rate;r.locked=old.locked;r.received=old.received;}
     }
     List<Command> advance(long now){
         List<Command> result=new ArrayList<>();
         if(now-spectrumAt>3500||now-receivers[0].received>3500||now-receivers[1].received>3500)return result;
         failed.entrySet().removeIf(e->e.getValue()<=now);
         List<Signal> candidates=new ArrayList<>();
-        for(Signal s:signals)if(!s.beacon()&&!cooling(s)&&!occupied(s,now)&&!s.matches(receivers[0].frequency,receivers[0].rate)&&!s.matches(receivers[1].frequency,receivers[1].rate))candidates.add(s);
+        for(Signal s:signals)if(!s.beacon()&&!cooling(s)&&!s.matches(receivers[0].frequency,receivers[0].rate)&&!s.matches(receivers[1].frequency,receivers[1].rate))candidates.add(s);
         candidates.sort(Comparator.comparingInt(s->s.frequency));
         int first=current(receivers[1])!=null&&current(receivers[1]).beacon()?1:0;
         for(Signal target:candidates){
@@ -53,7 +48,6 @@ final class AutoScanController {
     void spectrum(List<Signal> values,long now){signals=new ArrayList<>(values);spectrumAt=now;}
     void receiver(int ch,int f,int rate,boolean locked,long now){
         Receiver r=receivers[ch];r.frequency=f;r.rate=rate;r.locked=locked;r.received=now;
-        if(locked&&f>0&&rate>=33){r.lockedFrequency=f;r.lockedRate=rate;r.lockedAt=now;}
         if(r.pending!=null&&locked&&r.pending.matches(f,rate)){r.pending=null;r.missing=-1;}
     }
     void receiverUnavailable(int channel){
@@ -66,25 +60,8 @@ final class AutoScanController {
         return null;
     }
     boolean healthy(Receiver r,long now){Signal s=current(r);return r.locked&&now-r.received<3500&&s!=null&&!cooling(s);}
-    static boolean unsupportedCodec(String codec){
-        if(codec==null)return false;
-        String c=codec.toLowerCase(Locale.ROOT).replace(".","");
-        return c.contains("vvc")||c.contains("h266")||c.equals("vvi1");
-    }
-    void unsupported(int ch,long now){
-        Receiver r=receivers[ch];if(r.frequency<=0||r.pending!=null)return;
-        failed.put(r.frequency,now+300000);r.pending=null;r.missing=now-LOSS_MS;
-    }
     boolean cooling(Signal s){
         for(int f:failed.keySet())if(Math.abs(f-s.frequency)<=Math.max(15,s.rate/10))return true;
-        return false;
-    }
-    private boolean occupied(Signal signal,long now){
-        // FFT centre and width can jump as one edge of a locked station disappears.
-        for(Receiver r:receivers){
-            if(now-r.lockedAt<LOSS_MS&&r.lockedRate>=33
-                    &&Math.abs(signal.frequency-r.lockedFrequency)<=r.lockedRate/2+Math.max(8,r.lockedRate/10))return true;
-        }
         return false;
     }
     Command next(long now){
@@ -99,7 +76,7 @@ final class AutoScanController {
         failed.entrySet().removeIf(e->e.getValue()<=now);
         List<Signal> others=new ArrayList<>();
         Signal beacon=new Signal(10491550,1500,10490800,10492300);
-        for(Signal s:signals){if(s.beacon())beacon=s;else if(!cooling(s)&&!occupied(s,now))others.add(s);}
+        for(Signal s:signals){if(s.beacon())beacon=s;else if(!cooling(s))others.add(s);}
         others.sort(Comparator.comparingInt(s->s.frequency));
         status="Automatik · Empfang halten";
         // Preserve every healthy non-beacon receiver. A new station replaces the beacon first.

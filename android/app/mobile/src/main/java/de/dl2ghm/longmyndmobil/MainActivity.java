@@ -56,10 +56,9 @@ public class MainActivity extends Activity {
     final FrameLayout[] panels=new FrameLayout[2];
     final TextView[] badges=new TextView[2],volumeHints=new TextView[2];
     final int[] volumes={0,0};
-    final String[] lastAutoBeaconMute=new String[2];
     boolean statusVisible=true,diagnosticsVisible=false;int viewMode=0;
     int fullscreenChannel=-1; // Temporary overlay; normal view preferences are never changed.
-    Button statusButton,spectrumButton,audioButton,viewButton;
+    Button statusButton,spectrumButton,viewButton;
     CheckBox spectrumSetting,statusSetting,diagnosticsSetting;
     final RoundedVideoLayout[] views=new RoundedVideoLayout[2];
     final TextView[] info=new TextView[2],modeBadges=new TextView[2];
@@ -74,7 +73,7 @@ public class MainActivity extends Activity {
     volatile String spectrumAddress="";
     volatile int spectrumGeneration;
     volatile String base="";volatile int generation=0;volatile boolean connected=false;
-    volatile boolean foreground=false;boolean mixMuted=false;volatile boolean relayOnline=false;
+    volatile boolean foreground=false;boolean alternativeAudio;volatile boolean relayOnline=false;
     volatile boolean automatic=false;
     String controlClient;
     volatile String scanRevision="";
@@ -152,7 +151,9 @@ public class MainActivity extends Activity {
         viewerClient=new ViewerClient(installationId);
         viewerServer=getPreferences(0).getString("viewerServer","");
         viewerNetwork.scheduleWithFixedDelay(this::pollViewers,0,8,TimeUnit.SECONDS);
-        vlc=new LibVLC(this,new ArrayList<>(Arrays.asList("--network-caching=700","--no-video-title-show")));
+        alternativeAudio=getPreferences(0).getBoolean("alternativeAudio",false);
+        vlc=createVlc(alternativeAudio);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN|WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         if(android.os.Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
@@ -160,12 +161,11 @@ public class MainActivity extends Activity {
         chatVisible=getPreferences(0).getBoolean("chatVisible",true);
         statusVisible=getPreferences(0).getBoolean("status",true);
         diagnosticsVisible=getPreferences(0).getBoolean("diagnostics",false);
-        mixMuted=getPreferences(0).getBoolean("mixMuted",false);
         screen=new FrameLayout(this);screen.setBackgroundColor(BG);
         root=new LinearLayout(this);root.setOrientation(1);root.setBackgroundColor(BG);root.setPadding(dp(4),dp(4),dp(4),dp(4));root.setFocusableInTouchMode(true);
         screen.addView(root,new FrameLayout.LayoutParams(-1,-1));
         // These controls live only on the separate configuration page.
-        address=field(getPreferences(0).getString("server",""));address.setHint("http://Pi-IP:8090");
+        address=field(getPreferences(0).getString("server",""));address.setHint("http://PI-IP:8090");
         address.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI);
         connection=label("Verbindung wird aufgebaut");
         hardware=new CheckBox(this);hardware.setText("Hardware-Decodierung (aus = Software)");hardware.setTextColor(GREEN);
@@ -439,6 +439,12 @@ public class MainActivity extends Activity {
         viewersAccount.setOnClickListener(v->showViewerAccount());
         form.addView(viewersAccount);
         addSetting(form,hardware);
+        CheckBox alternative=new CheckBox(this);
+        alternative.setText("Alternative Tonausgabe (OpenSL ES)");
+        alternative.setTextColor(GREEN);
+        alternative.setChecked(alternativeAudio);
+        alternative.setOnCheckedChangeListener((v,on)->changeOutput(on));
+        form.addView(alternative);
         addSetting(form,diagnosticsSetting);
         for(int ch=0;ch<2;ch++){final int channel=ch;Button manual=button("Kanal "+(ch+1)+" manuell abstimmen");form.addView(manual);manual.setOnClickListener(v->showManual(channel));}
         page.setContentView(outer);page.setOnDismissListener(d->immerse());page.show();page.getWindow().setLayout(-1,-1);
@@ -522,19 +528,8 @@ public class MainActivity extends Activity {
         setAutomatic(!scanRevision.isEmpty());
     }
 
-    boolean unsupportedVideo(int ch){
-        if(players[ch]==null)return false;
-        org.videolan.libvlc.interfaces.IMedia media=players[ch].getMedia();
-        if(media==null)return false;
-        try{for(int i=0;i<media.getTrackCount();i++){
-            org.videolan.libvlc.interfaces.IMedia.Track t=media.getTrack(i);
-            if(t instanceof org.videolan.libvlc.interfaces.IMedia.VideoTrack&&(AutoScanController.unsupportedCodec(t.codec)||AutoScanController.unsupportedCodec(t.originalCodec)))return true;
-        }}finally{media.release();}
-        return false;
-    }
     void runScan(){
         if(!automatic||scanRevision.isEmpty()||!foreground||!connected)return;
-        for(int ch=0;ch<2;ch++)if(unsupportedVideo(ch))scan.unsupported(ch,android.os.SystemClock.elapsedRealtime());
         AutoScanController.Command command=scan.next(android.os.SystemClock.elapsedRealtime());
         if(scanLabel!=null)scanLabel.setText(scan.status);
         if(command==null)return;
@@ -550,6 +545,8 @@ public class MainActivity extends Activity {
         if(scanLabel!=null)scanLabel.setText(scan.status);
         Toast.makeText(this,commands.isEmpty()?"Keine anderen Stationen verfügbar":commands.size()==1?"Eine andere Station gefunden":"Zwei andere Stationen gefunden",Toast.LENGTH_SHORT).show();
     }
+    private final String[] lastAutoBeaconMute = new String[2];
+
     void sendScanCommand(AutoScanController.Command command){
         int gen=generation;AutoScanController controller=scan;
         String revision=scanRevision, server=base;
@@ -558,12 +555,13 @@ public class MainActivity extends Activity {
             try{
                 if(!automatic||!foreground||gen!=generation||controller!=scan||!revision.equals(scanRevision))return;
                 String body=new JSONObject().put("frequency_khz",command.frequency).put("symbolrate_ksps",command.rate).toString();
-                JSONObject response=new JSONObject(requestAt(server,"/api/tune/"+command.channel,body,revision,false));
-                String mute=response.isNull("auto_beacon_mute")?null:response.getString("auto_beacon_mute");
-                ui.post(()->{if(gen==generation&&controller==scan&&connected){
-                    if(command.beacon)applyAutoBeaconMute(command.channel,mute);
+                JSONObject reply=new JSONObject(requestAt(server,"/api/tune/"+command.channel,body,revision,false));
+                String muteToken=reply.isNull("auto_beacon_mute")?null:reply.getString("auto_beacon_mute");
+                ui.post(()->{
+                    if(gen!=generation||controller!=scan||!connected)return;
+                    if(command.beacon)applyAutoBeaconMute(command.channel,muteToken);
                     restartPlayer(command.channel);
-                }});
+                });
             }catch(Exception e){ui.post(()->{if(controller==scan)scan.rejected(command.channel,android.os.SystemClock.elapsedRealtime());});}
         });
     }
@@ -861,8 +859,8 @@ public class MainActivity extends Activity {
     float videoAspect(int ch){
         float aspect=16f/9;
         if(players[ch]!=null){
-            org.videolan.libvlc.interfaces.IMedia.VideoTrack t=players[ch].getCurrentVideoTrack();
-            if(t!=null&&t.width>0&&t.height>0){aspect=(float)t.width/t.height;if(t.sarNum>0&&t.sarDen>0)aspect*=t.sarNum/(float)t.sarDen;if(t.orientation>=4)aspect=1/aspect;}
+            org.videolan.libvlc.interfaces.IMedia.Track selected=players[ch].getSelectedTrack(Media.Track.Type.Video);
+            if(selected instanceof org.videolan.libvlc.interfaces.IMedia.VideoTrack t&&t.width>0&&t.height>0){aspect=(float)t.width/t.height;if(t.sarNum>0&&t.sarDen>0)aspect*=t.sarNum/(float)t.sarDen;if(t.orientation>=4)aspect=1/aspect;}
         }
         return aspect;
     }
@@ -977,7 +975,7 @@ public class MainActivity extends Activity {
                         startVolume+vertical*100/Math.max(dp(120),view.getHeight()))));
                     if(volume!=volumes[channel]){
                         volumes[channel]=volume;
-                        updateAudio();
+                        applyVolume(channel);
                         showHint();
                     }
                 }
@@ -1042,7 +1040,7 @@ public class MainActivity extends Activity {
             panels[ch].setLayoutParams(size);
         }
         
-        updateAudio();updateTools();ui.post(()->positionOverlays());
+        updateTools();ui.post(()->positionOverlays());
         for(int ch=0;ch<2;ch++){
             boolean play=connected&&foreground;
             if(play){
@@ -1069,6 +1067,7 @@ public class MainActivity extends Activity {
         releasePlayer(ch);
         int gen=generation;
         MediaPlayer player=new MediaPlayer(vlc);players[ch]=player;
+        if(!alternativeAudio) player.setAudioOutputDevice("stereo");
         Media media=new Media(vlc,Uri.parse(base+"/live/"+ch+".ts"));
         media.setHWDecoderEnabled(hardware.isChecked(),false);media.addOption(":network-caching=700");media.addOption(":http-reconnect");
         player.setMedia(media);media.release();
@@ -1076,31 +1075,67 @@ public class MainActivity extends Activity {
         player.setVideoScale(MediaPlayer.ScaleType.SURFACE_BEST_FIT);
         playback[ch].setText("Verbinde Video "+(ch+1)+" · "+(hardware.isChecked()?"Hardware":"Software"));
         player.setEventListener(event->{
+            if(event.type==MediaPlayer.Event.Playing ||
+                    (event.type==MediaPlayer.Event.ESSelected && event.getEsChangedType()==Media.Track.Type.Audio)){
+                // Output creation may finish after play(). Always use the current RX gain.
+                ui.post(()->restoreVolume(ch,player));
+                ui.postDelayed(()->restoreVolume(ch,player),450);
+            }
             String message=null;
             if(event.type==MediaPlayer.Event.Opening)message="Stream wird geoeffnet";
             else if(event.type==MediaPlayer.Event.Buffering)message=String.format(Locale.GERMAN,"Videopuffer %.0f %%",event.getBuffering());
             else if(event.type==MediaPlayer.Event.Playing)message="Wiedergabe laeuft";
-            else if(event.type==MediaPlayer.Event.Vout)message="Aktive Videoausgaben: "+event.getVoutCount();
+            else if(event.type==MediaPlayer.Event.Vout){
+                int outputs=event.getVoutCount();
+                ui.post(()->{
+                    if(players[ch]!=player)return;
+                    var track=player.getSelectedTrack(Media.Track.Type.Video);
+                    String codec=track==null||track.codec==null?"":track.codec.trim();
+                    if(codec.equalsIgnoreCase("h266")||codec.equalsIgnoreCase("vvc1")
+                            ||codec.equalsIgnoreCase("vvi1")||codec.equalsIgnoreCase("vvc"))codec="H.266 (VVC)";
+                    playback[ch].setText("Aktive Videoausgaben: "+outputs+(codec.isEmpty()?"":" · "+codec));
+                    positionOverlays();
+                });
+            }
             if(message!=null){String value=message;ui.post(()->{if(players[ch]==player){playback[ch].setText(value);positionOverlays();}});}
             if(event.type==MediaPlayer.Event.EncounteredError||event.type==MediaPlayer.Event.EndReached){
                 ui.post(()->{if(players[ch]==player)playback[ch].setText("Stream unterbrochen · neuer Versuch in 3 s");});
                 ui.postDelayed(()->{if(connected&&foreground&&gen==generation&&players[ch]==player)restartPlayer(ch);},3000);
             }
         });
-        updateAudio();
+        applyVolume(ch);
     }
-    void updateAudio(){
-        for(int ch=0;ch<2;ch++){
-            if(players[ch]!=null)players[ch].setVolume(mixMuted?0:volumes[ch]);
-            if(badges[ch]!=null)badges[ch].setText("K"+(ch+1)+" · "+(mixMuted?"stumm":volumes[ch]+" %"));
-        }
-        if(audioButton!=null){audioButton.setText(mixMuted?"Stumm":"Mix");audioButton.setTextColor(mixMuted?Color.GRAY:GREEN);}
-        getPreferences(0).edit().putBoolean("mixMuted",mixMuted).apply();
+    void applyAutoBeaconMute(int ch,String token){
+        if(token!=null&&token.equals(lastAutoBeaconMute[ch]))return;
+        lastAutoBeaconMute[ch]=token;
+        volumes[ch]=0;
+        applyVolume(ch);
     }
-    void applyAutoBeaconMute(int ch,String event){
-        if(event!=null&&event.equals(lastAutoBeaconMute[ch]))return;
-        lastAutoBeaconMute[ch]=event;
-        if(volumes[ch]!=0){volumes[ch]=0;updateAudio();}
+
+    private LibVLC createVlc(boolean alternative){
+        // Use the per-track volume control even on tablets without AAudio gain effects.
+        return new LibVLC(this,new ArrayList<>(Arrays.asList("--network-caching=700",
+                "--no-video-title-show",alternative?"--aout=opensles":"--aout=audiotrack")));
+    }
+
+    private void changeOutput(boolean alternative){
+        if(alternative==alternativeAudio)return;
+        for(int ch=0;ch<2;ch++)releasePlayer(ch);
+        vlc.release();
+        alternativeAudio=alternative;
+        getPreferences(0).edit().putBoolean("alternativeAudio",alternative).apply();
+        vlc=createVlc(alternative);
+        layoutChannels();
+    }
+
+    private void restoreVolume(int ch,MediaPlayer owner){
+        if(players[ch]==owner && foreground && !closing)applyVolume(ch);
+    }
+
+    private void applyVolume(int ch){
+        MediaPlayer player=players[ch];
+        if(player!=null)player.setVolume(volumes[ch]);
+        if(badges[ch]!=null)badges[ch].setText("K"+(ch+1)+" · "+volumes[ch]+" %");
     }
     void selectSpectrumSignal(int ch,int frequency,int rate,boolean manual){
         if(!connected)return;
@@ -1218,6 +1253,28 @@ public class MainActivity extends Activity {
             }
         }finally{c.disconnect();}
     }
+    private static String codecName(String tag){
+        switch(tag.trim().toLowerCase(Locale.ROOT)){
+            case "av01": case "av1": return "AV1";
+            case "h264": case "avc1": return "H.264";
+            case "hevc": case "h265": case "hvc1": case "hev1": return "H.265";
+            case "vvc": case "h266": case "vvc1": case "vvi1": return "H.266";
+            case "mpeg1video": case "mp1v": return "MPEG-1";
+            case "mpeg2video": case "mp2v": return "MPEG-2";
+            case "mpeg4": case "mp4v": return "MPEG-4";
+            case "vp8": case "vp80": return "VP8";
+            case "vp9": case "vp90": return "VP9";
+            default: return "";
+        }
+    }
+
+    private String receiverCodec(int channel, JSONObject status){
+        String name=codecName(status.optString("video_codec",""));
+        if(!name.isEmpty()||players[channel]==null)return name;
+        var track=players[channel].getSelectedTrack(Media.Track.Type.Video);
+        return track==null||track.codec==null?"":codecName(track.codec);
+    }
+
     void pollStatus(){
         if(!connected||!foreground)return;int gen=generation;
         try{
@@ -1240,7 +1297,9 @@ public class MainActivity extends Activity {
                     if(locked&&(changedService||changedTune||(!wasLocked[ch]&&lastFrequency[ch]>0)))restartPlayer(ch);
                     wasLocked[ch]=locked;if(locked){lastFrequency[ch]=currentFrequency;lastRate[ch]=currentRate;if(!service.isEmpty())lastService[ch]=service;}
                     spectrum.setTuner(ch,currentFrequency,service,locked);
-                    info[ch].setText("K"+(ch+1)+" "+(locked?service:p.getBoolean("online")?"Suche":"Offline")+" · MER "+mer+" · D"+margin+" · "+String.format(Locale.US,"%.3f · %dk",currentFrequency/1000.0,currentRate));
+                    String codec=locked?receiverCodec(ch,p):"";
+                    info[ch].setText("K"+(ch+1)+" "+(locked?service:p.getBoolean("online")?"Suche":"Offline")
+                        +(codec.isEmpty()?"":" · "+codec)+" · MER "+mer+" · D"+margin+" · "+String.format(Locale.US,"%.3f · %dk",currentFrequency/1000.0,currentRate));
                 }catch(JSONException e){info[ch].setText("Statusformat nicht erkannt");}
             });
         }catch(Exception e){ui.post(()->{if(gen==generation){relayOnline=false;connection.setText("Keine Statusverbindung · "+base+" · "+e.getMessage());for(int ch=0;ch<2;ch++){playback[ch].setText("Pi-Verbindung fehlt · Zahnrad → Verbindung und Chat");info[ch].setText("K"+(ch+1)+" · Keine Verbindung");spectrum.setTuner(ch,lastFrequency[ch],"",false);}updateTools();}});}
@@ -1291,7 +1350,7 @@ public class MainActivity extends Activity {
         if(fullscreenChannel>=0){toggleVideoFullscreen(fullscreenChannel);return;}
         finishAndRemoveTask();
     }
-    @Override protected void onStart(){super.onStart();foreground=true;if(chat!=null)chat.start();if(connected)layoutChannels();else if(!address.getText().toString().trim().isEmpty())connect();immerse();}
+    @Override protected void onStart(){super.onStart();foreground=true;if(chat!=null)chat.start();if(!connected)connect();else layoutChannels();immerse();}
     @Override protected void onStop(){
         foreground=false;
         if(!closing&&connected){
