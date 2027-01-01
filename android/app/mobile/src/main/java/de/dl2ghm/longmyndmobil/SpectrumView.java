@@ -20,7 +20,7 @@ public class SpectrumView extends View {
     int[] bins=new int[0];JSONArray signals=new JSONArray();boolean online=false;
     int[] displayBins=bins;
     boolean localCurve, rtlCurve;
-    int rtlCeilingDb;
+    float rtlCeilingDb;
     double low=10490500,span=9000;
     final double[] tuned={0,0};final String[] calls={"",""};final boolean[] locked={false,false};
     final int[] channelColors={Color.rgb(121,229,151),Color.rgb(255,198,105)};

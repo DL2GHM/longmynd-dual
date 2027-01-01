@@ -58,10 +58,16 @@ public class SpectrumModelTest {
         float[] fractions={0,0,.04f,.08f,.264f,.632f,1};
         for(int i=0;i<bins.length;i++){
             check(Math.abs(SpectrumModel.RtlScale.position(bins[i],15)-fractions[i])<.0001,
-                  "RTL vertical positions match the browser at "+dbs[i]+" dB");
+                  "RTL vertical positions at "+dbs[i]+" dB");
         }
-        check(SpectrumModel.RtlScale.ceilingDb(new int[]{9000,21500})==15,"normal beacon uses the browser's 15 dB range");
-        check(SpectrumModel.RtlScale.ceilingDb(new int[]{9000,27750})==18,"strong peak expands the range in 3 dB steps");
+        check(SpectrumModel.RtlScale.ceilingDb(new int[]{9000,9500})==6f,"noise does not fill the display");
+        for (int peak : new int[]{16500,20740,21500,22000,27750,65535}) {
+            float top=SpectrumModel.RtlScale.ceilingDb(new int[]{9000,peak});
+            float pos=SpectrumModel.RtlScale.position(peak,top);
+            check(pos>.925f&&pos<1,"headroom without clipping at "+peak);
+            check(Math.abs(top-(peak-9000)/1250f-.5f)<.0001f,"half dB reserve");
+            check(Math.abs(SpectrumModel.RtlScale.position(9000,top)-.08f)<.0001f,"stable baseline");
+        }
         check(SpectrumModel.RtlScale.PLOT_FLOOR==1500,"RTL overlays meet the bottom of the plotted range");
         check(bins[3]==9000&&bins[5]==20250,"RTL display leaves the server levels intact");
     }

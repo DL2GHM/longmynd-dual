@@ -23,6 +23,30 @@ PROTOCOLS = ("fft", "fft_m0dtslivetune", "fft_fast",
              "fft_ea7kirsatcontroller")
 
 
+# DL2GHM-BATC-1
+BATC_ZERO = 11000
+BATC_PER_DB = 65536 * 0.052778
+# BATC server grid: FFT bins 51..972 (10 MS/s, 1024, centre 10495 MHz).
+BATC_HZ = 10_495_000_000 + (np.arange(51, 973) - 512) * (10_000_000 / 1024)
+
+
+def batc_bins(db):
+    # 0 is reserved for an unobserved part of the band in OpenReceiver.
+    raw = np.rint(BATC_ZERO + BATC_PER_DB * np.asarray(db))
+    return np.where(np.isfinite(raw), np.clip(raw, 1, 65535), 0).astype(int).tolist()
+
+
+def spectrum_arrays(axis, levels, app_hz):
+    # Both curves come from the same corrected scan. JSON clients have always
+    # used (index+1)*9000/922 kHz. Keep tuning, labels and taps on their grid.
+    server = batc_bins(np.interp(BATC_HZ, axis, levels))
+    db = np.interp(app_hz, axis, levels)
+    app = batc_bins(db)
+    # Preserve the previous Android display even for peaks over +15.76 dB.
+    legacy = np.clip(np.rint(9000 + 1250 * db), 0, 65535).astype(int).tolist()
+    return server, app, legacy
+
+
 def estimate_signals(bins):
     """Estimate DATV widths using the Longmynd Mobil spectrum detector."""
     count = len(bins)
@@ -30,7 +54,7 @@ def estimate_signals(bins):
     if not noise:
         return []
     floor = noise[len(noise) // 5]
-    threshold = floor + 2500
+    threshold = floor + 2.0 * BATC_PER_DB
     span_khz = BAND_WIDTH // 1000
     start_khz = BAND_START // 1000
     rates = ((22, 0), (65, 33), (86, 66), (195, 125), (277, 250),
@@ -74,14 +98,16 @@ class Spectrum:
         self.monitor = Monitor(args.rtl_device, args.rtl_gain)
         self.published = None
         self.latest_bins = []
+        self.legacy_bins = []
         self.display_status = {}
         self.error = "Warte auf RTL-SDR …"
         self.clients = set()
         self.websockets = set()
 
-    def publish(self, bins, now):
+    def publish(self, bins, app, legacy, now):
         frame = struct.pack(f"<{BINS}H", *bins)
-        self.latest_bins = bins
+        self.latest_bins = app
+        self.legacy_bins = legacy
         self.published = now
         for queue in self.clients:
             if queue.full():
@@ -93,6 +119,7 @@ class Spectrum:
         return {
             "source": "RTL-SDR",
             "input_live": live,
+            "fft_scale": "batc-v1", "fft_grid": "1024:51-972",
             "live": live,
             "center_mhz": 745,
             "span_mhz": BAND_WIDTH / 1e6,
@@ -139,10 +166,9 @@ class Spectrum:
                         "round_ms": sample["round_ms"],
                         "gain_db": sample["gain_db"],
                     }
-                    wire_levels = np.interp(wire_freq, corrected_axis, levels)
-                    bins = np.clip(np.rint(9000 + 1250 * wire_levels), 0, 65535)
+                    server, app, legacy = spectrum_arrays(corrected_axis, levels, wire_freq)
                     self.error = None
-                    self.publish(bins.astype(int).tolist(), sample["updated_at"])
+                    self.publish(server, app, legacy, sample["updated_at"])
                 previous = sample
                 await asyncio.sleep(0.2)
             await worker
@@ -209,7 +235,9 @@ def make_app(args):
 
     async def android_spectrum(request):
         status = spectrum.status()
-        bins = spectrum.latest_bins if status["live"] else []
+        modern = request.query.get("scale") == "batc"
+        measured = spectrum.latest_bins if status["live"] else []
+        bins = measured if modern else (spectrum.legacy_bins if status["live"] else [])
         return web.json_response({
             "source": status["source"],
             "online": status["live"],
@@ -217,7 +245,10 @@ def make_app(args):
             "start_khz": BAND_START // 1000,
             "span_khz": BAND_WIDTH // 1000,
             "bins": bins,
-            "signals": estimate_signals(bins),
+            "scale": "batc-v1" if modern else "rtl-v1",
+            "zero": BATC_ZERO if modern else 9000,
+            "units_per_db": BATC_PER_DB if modern else 1250,
+            "signals": estimate_signals(measured),
         }, headers={"Cache-Control": "no-store"})
 
     app.cleanup_ctx.append(start_reader)

@@ -41,7 +41,7 @@ Beide RX sollten online sein. Für den Empfang zusätzlich den Lock, die MER und
 sudo journalctl -b -u longmynd-dual -u longmynd-mobile -u longmynd-web -u longmynd-ot-dual -n 40 --no-pager
 ```
 
-Das [optionale lokale Spektrum](../extras/lokalspektrum) auf Port 8096 bleibt unverändert. Es benötigt einen eigenen RTL-SDR. Für den Einzelaufbau des Empfängers kann man weiterhin den bisherigen Installer erzeugen.
+Das [optionale lokale Spektrum](../extras/lokalspektrum) auf Port 8096 benötigt einen eigenen RTL-SDR. Das [BATC-Update](UPDATE-BATC.md) lässt sich unabhängig vom Empfänger installieren. Für den Einzelaufbau des Empfängers kann man weiterhin den bisherigen Installer erzeugen.
 
 ```sh
 python3 packaging/build-release.py --output ../longmynd-installers

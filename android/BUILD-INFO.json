@@ -1,14 +1,14 @@
 {
-  "version": "0.1.0-beta.56",
-  "versionCode": 56,
-  "source_base": "0.1.0-beta.55",
+  "version": "0.1.0-beta.57",
+  "versionCode": 57,
+  "source_base": "0.1.0-beta.56",
   "applicationId": "de.dl2ghm.longmyndmobil.codectest",
   "label": "Longmynd Mobil",
-  "signing_certificate_sha256": "8f96e8675155a8fa107e97b343c5147b52915352797448b0846899d27dd367eb",
   "device_test_performed": false,
   "libvlc_version": "4.0.0-eap29",
   "sdk": 36,
   "build_tools": "36.0.0",
   "min_sdk": 26,
-  "changes": "Per-RX volume via AudioTrack, optional OpenSL ES and volume restore on playback and audio selection."
+  "changes": "Adaptive RTL display scale with 0.5 dB headroom above the strongest bin and a 6 dB minimum range.",
+  "previous_signing_certificate_sha256": "8f96e8675155a8fa107e97b343c5147b52915352797448b0846899d27dd367eb"
 }

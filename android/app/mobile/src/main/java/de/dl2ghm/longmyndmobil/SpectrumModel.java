@@ -6,21 +6,22 @@ import java.util.*;
 final class SpectrumModel {
     static final double LOW=10490500,SPAN=9000;
     static final long OFF_DELAY_MS=2000;
-    /** Vertical scale of the Pi's RTL browser curve, expressed in the wire format. */
+    /** Local RTL display only. Preserve the measured bins for tuning and signal overlays. */
     static final class RtlScale {
         private static final int ZERO = 9000, UNITS_PER_DB = 1250;
         private static final int NEGATIVE_RANGE_DB = 6;
         private static final float SPACE_BELOW_ZERO = 0.08f;
         static final int PLOT_FLOOR = ZERO - NEGATIVE_RANGE_DB * UNITS_PER_DB;
 
-        static int ceilingDb(int[] bins) {
+        static float ceilingDb(int[] bins) {
             int peak = 0;
             for (int bin : bins) peak = Math.max(peak, bin);
-            double peakDb = (peak - ZERO) / (double) UNITS_PER_DB;
-            return Math.max(15, 3 * (int) Math.ceil((peakDb + 1) / 3));
+            float peakDb = (peak - ZERO) / (float) UNITS_PER_DB;
+            // Keep half a dB above the peak. Avoid enlarging noise on an empty band.
+            return Math.max(6f, peakDb + 0.5f);
         }
 
-        static float position(float bin, int ceilingDb) {
+        static float position(float bin, float ceilingDb) {
             float db = (bin - ZERO) / UNITS_PER_DB;
             if (db < 0) {
                 return SPACE_BELOW_ZERO * (1 + Math.max(-NEGATIVE_RANGE_DB, db) / NEGATIVE_RANGE_DB);

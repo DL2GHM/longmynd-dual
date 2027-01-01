@@ -4,7 +4,9 @@ Der Raspberry-Pi-Dienst misst das DATV-Band von 10.490,5 bis 10.499,5 MHz mit ei
 
 ## Installation oder Update
 
-Das ZIP auf dem Pi in einen Ordner entpacken. Einen laufenden RTL-Live-Test vorher mit **Strg+C** beenden, damit der Dienst den USB-Stick öffnen kann. Im entpackten Ordner ausführen.
+Für bereits laufende Dienste gibt es ein [Update mit Sicherung und Live-Test](../../docs/UPDATE-BATC.md). Die Anleitung enthält die Einstellungen für OpenReceiver und eine Variante für einen Pi ohne Longmynd-Webclient.
+
+Für die Neuinstallation auf dem Pi im Ordner `extras/lokalspektrum` der entpackten oder geklonten Quellen arbeiten. Einen laufenden RTL-Live-Test vorher mit **Strg+C** beenden, damit der Dienst den USB-Stick öffnen kann. Im entpackten Ordner ausführen.
 
 ```bash
 sudo apt install rtl-sdr python3-aiohttp python3-numpy
@@ -31,8 +33,9 @@ Der Browser meldet die tatsächliche Zeit eines Vollscans. Unter `/api/status` s
 
 Der Stick bleibt geöffnet und misst 16 überlappende Teilbänder. Der Dienst kombiniert die jeweils jüngsten Messwerte, unterdrückt die Teilbandmitten und reduziert den Einfluss der Ränder. Die Kurve verwendet das beim Test ermittelte Pegelprofil, eine Interpolation an der bekannten Störstelle bei 10.498,802 MHz und eine leichte Glättung.
 
-- `/api/spectrum` liefert 922 Pegelwerte und geschätzte Symbolraten für Longmynd Mobil.
-- `ws://PI-IP:8096/wb/fft` liefert 922 Little-Endian-UInt16-Werte pro Frame. Es unterstützt unter anderem das Subprotokoll `fft_m0dtslivetune`. Für OpenTuner ist eine konfigurierbare Spektrum-URL in der jeweiligen Version erforderlich.
+- `/api/spectrum` liefert 922 Pegelwerte und geschätzte Symbolraten für Longmynd Mobil. Die bisherige Skala `rtl-v1` verwendet 9000 als Nullpunkt und 1250 Einheiten pro dB.
+- `/api/spectrum?scale=batc` liefert `batc-v1` mit 11000 als Nullpunkt und 3458,859008 Einheiten pro dB. Beide JSON-Varianten verwenden das bisherige Frequenzraster der App. Die Antwort enthält `scale`, `zero` und `units_per_db`.
+- `ws://PI-IP:8096/wb/fft` liefert 922 Little-Endian-UInt16-Werte pro Frame mit BATC-Pegelskala. Die Frequenzen entsprechen den FFT-Bins 51 bis 972 bei 1024 Punkten, 10 MS/s und 10.495 MHz Mittenfrequenz. Der WebSocket unterstützt unter anderem das Subprotokoll `fft_m0dtslivetune`. Für OpenTuner ist eine konfigurierbare Spektrum-URL in der jeweiligen Version erforderlich.
 
 
 ### Automatischer Frequenzabgleich

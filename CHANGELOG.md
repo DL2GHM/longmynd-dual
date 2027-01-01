@@ -1,5 +1,12 @@
 # Changelog
 
+## 1. Januar 2027 · BATC-kompatibles Lokalspektrum
+
+- Der RTL-WebSocket liefert 922 Werte mit BATC-Pegelskala und dem Frequenzraster von OpenReceiver. Der automatische Bakenabgleich bleibt aktiv.
+- Der Webclient versteht die neue Pegelskala und ältere RTL-Dienste. Longmynd Mobil kann den bisherigen JSON-Endpunkt weiterverwenden.
+- Im Longmynd-Webclient und in den Android-Quellen für Beta 57 folgt die lokale Skala dem stärksten Messwert mit 0,5 dB Reserve. Die Anzeige auf Port 8096 bleibt unverändert. Für Android ist ein neuer Build erforderlich.
+- [Update mit Sicherung, Live-Test und Rückweg](docs/UPDATE-BATC.md) für Einzelbetrieb oder gemeinsamen Betrieb mit dem Webclient.
+
 ## 26. Dezember 2026 · Longmynd Mobil Beta 56
 
 - Android-Quellen aus dem mit der signierten APK ausgelieferten Patch wiederhergestellt. Der Pi und der Webclient bleiben unverändert.
