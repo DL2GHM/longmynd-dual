@@ -1,14 +1,16 @@
 {
-  "version": "0.1.0-beta.57",
-  "versionCode": 57,
-  "source_base": "0.1.0-beta.56",
+  "version": "0.1.0-beta.58",
+  "versionCode": 58,
+  "source_base": "0.1.0-beta.57",
   "applicationId": "de.dl2ghm.longmyndmobil.codectest",
   "label": "Longmynd Mobil",
-  "device_test_performed": false,
+  "device_test_performed": true,
   "libvlc_version": "4.0.0-eap29",
   "sdk": 36,
   "build_tools": "36.0.0",
   "min_sdk": 26,
-  "changes": "Adaptive RTL display scale with 0.5 dB headroom above the strongest bin and a 6 dB minimum range.",
-  "previous_signing_certificate_sha256": "8f96e8675155a8fa107e97b343c5147b52915352797448b0846899d27dd367eb"
+  "changes": "Align RX panel, spectrum, chat and input edges. Preserve picture aspect ratios and borderless fullscreen.",
+  "previous_signing_certificate_sha256": "8f96e8675155a8fa107e97b343c5147b52915352797448b0846899d27dd367eb",
+  "incremental_build": "Beta 57 + updateCardFrames and PanelFrame compiled with JDK 17, Android API 35 and D8 35.0.0.",
+  "device_test_scope": "Visual confirmation of frame alignment on a Samsung Galaxy."
 }

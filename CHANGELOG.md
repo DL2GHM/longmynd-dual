@@ -1,5 +1,11 @@
 # Changelog
 
+## 1. Januar 2027 · Longmynd Mobil Beta 58
+
+- Die Rahmen von RX1 und RX2 folgen dem gesamten Empfangsbereich. Dadurch bleiben ihre Außenkanten auch bei unterschiedlichen Videoformaten mit Spektrum, Chat und Eingabe bündig.
+- Die Karten haben 4 dp seitlichen Außenabstand und 7 dp Abstand zueinander. Videos behalten ihr Seitenverhältnis. Im Vollbild verschwinden Rahmen und Außenabstand.
+- Die Darstellung wurde auf einem Samsung Galaxy bestätigt. Für diese Änderung genügt das Android-Update.
+
 ## 1. Januar 2027 · BATC-kompatibles Lokalspektrum
 
 - Der RTL-WebSocket liefert 922 Werte mit BATC-Pegelskala und dem Frequenzraster von OpenReceiver. Der automatische Bakenabgleich bleibt aktiv.

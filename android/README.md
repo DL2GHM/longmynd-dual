@@ -1,10 +1,14 @@
-# Longmynd Mobil · Android Beta 57 (Quellstand)
+# Longmynd Mobil · Android Beta 58 (Quellstand)
 
-Longmynd Mobil empfängt zwei DATV-Kanäle vom [Mobil-Relay](../extras/mobile/README-PI.md) auf dem Raspberry Pi. Die Android-Version 0.1.0-beta.57 verwendet libVLC 4.0.0-eap29. Sie zeigt den Codec pro Kanal an, darunter AV1 und H.266. Ob das Gerät ein Bild liefert, hängt auch von Decoder und Rechenleistung ab.
+Longmynd Mobil empfängt zwei DATV-Kanäle vom [Mobil-Relay](../extras/mobile/README-PI.md) auf dem Raspberry Pi. Die Android-Version 0.1.0-beta.58 verwendet libVLC 4.0.0-eap29. Sie zeigt den Codec pro Kanal an, darunter AV1 und H.266. Ob das Gerät ein Bild liefert, hängt auch von Decoder und Rechenleistung ab.
+
+## Rahmen und Abstände
+
+Die Videorahmen umfassen in Beta 58 den gesamten RX-Bereich. Auch bei schwarzen Balken bleiben die Außenkanten von Video, Spektrum, Chat und Eingabe bündig. Der seitliche Rand beträgt 4 dp, der Abstand zwischen den Karten 7 dp. Die Videos behalten ihr Seitenverhältnis. Im Vollbild entfallen Rahmen und Außenabstand. Am Raspberry Pi ist dafür keine Änderung nötig.
 
 ## Lokales Spektrum
 
-Beta 57 nutzt die Höhe des Diagramms besser aus. Die Skala lässt 0,5 dB über der stärksten Spitze frei und umfasst mindestens 6 dB oberhalb des Rauschbodens. Die Rohwerte, die Abstimmung und das externe BATC-Spektrum bleiben unverändert. Der Anzeigetest im Spektrummodell läuft ohne Android-Gerät. Für diese Änderung ist ein neuer App-Build erforderlich. Die [Quellen der signierten Beta 56](https://github.com/DL2GHM/longmynd-dual/tree/df5dbac3e50b2299387bb3a62c5ac296d8ded66a/android) bleiben verfügbar.
+Seit Beta 57 nutzt die App die Höhe des Diagramms besser aus. Die Skala lässt 0,5 dB über der stärksten Spitze frei und umfasst mindestens 6 dB oberhalb des Rauschbodens. Die Rohwerte, die Abstimmung und das externe BATC-Spektrum bleiben unverändert. Der Anzeigetest im Spektrummodell läuft ohne Android-Gerät. Die [Quellen der signierten Beta 56](https://github.com/DL2GHM/longmynd-dual/tree/df5dbac3e50b2299387bb3a62c5ac296d8ded66a/android) bleiben verfügbar.
 
 ## Installation und Ton
 
@@ -20,7 +24,7 @@ Die automatische Stummschaltung beim Rücksprung zur Bake ist enthalten. Die zus
 
 Die signierte Original-APK der Beta 56 vom 13. Dezember 2026 enthält unter `assets/` die Lizenz, die Build-Hinweise und einen vollständigen Patch über fünf Dateien. Er wurde auf den darin genannten [Basisstand](https://github.com/DL2GHM/longmynd-dual/tree/dac43ec1a1f6ff0393fcb6e00faa3c1dd22fa086) angewandt. Die App-Quellen hier enthalten die Änderungen bereits. Der Patch unter `app/mobile/src/main/assets/` gehört zur Originalversion und wird bei späteren eigenen Änderungen nicht automatisch neu erzeugt.
 
-[BUILD-INFO.json](BUILD-INFO.json) enthält Version, Paketkennung und den Fingerabdruck des öffentlichen Signaturzertifikats der Vorgängerversion. Die [SHA-256-Prüfsumme](SHA256SUMS-Beta56.txt) gilt für die original signierte Beta 56. Ein lokaler Neubau kann eine andere Prüfsumme und Signatur haben.
+[BUILD-INFO.json](BUILD-INFO.json) enthält Version, Paketkennung und den Fingerabdruck des öffentlichen Signaturzertifikats der Vorgängerversion. Die Prüfsummen gelten für die jeweils signierte Original-APK von [Beta 58](SHA256SUMS-Beta58.txt) und [Beta 56](SHA256SUMS-Beta56.txt). Ein lokaler Neubau kann eine andere Prüfsumme und Signatur haben.
 
 ## Bauen
 
@@ -42,6 +46,6 @@ Ohne `--keystore` und `--alias` bleibt der Build unsigniert. Der alte manuelle W
 
 ## Tests und Lizenz
 
-Die Java-Tests für AutoScanController, ChatLayoutModel, SpectrumModel, SpectrumTapModel und VideoLayoutModel lassen sich ohne Empfänger ausführen. Die fünf Tests bestanden mit dem wiederhergestellten Stand. Ein vollständiger Android-Neubau und ein Gerätetest stehen noch aus.
+Die Java-Tests für AutoScanController, ChatLayoutModel, SpectrumModel, SpectrumTapModel und VideoLayoutModel lassen sich ohne Empfänger ausführen. Für Beta 58 wurden die Methode `MainActivity.updateCardFrames` und die Klasse `PanelFrame` mit JDK 17, Android API 35 und D8 35.0.0 neu kompiliert und in die Beta 57 übernommen. Der Test für `VideoLayoutModel` und 120 Layout-Modellfälle bestanden. Die Rahmen wurden auf einem Samsung Galaxy optisch geprüft. Ein vollständiger Gradle-Neubau steht noch aus.
 
 Die eigenen Quellen stehen unter [GPL-3.0-or-later](LICENSE). Hinweise zu libVLC, den zugehörigen Quelltexten und der LGPL stehen in [Longmynd-Sources.txt](app/mobile/src/main/assets/Longmynd-Sources.txt). Die ältere Dokumentation bleibt im [Projektverlauf](https://github.com/DL2GHM/longmynd-dual/blob/1a8d141302871eb3fba2ff666a9d82547abaf6c8/android/README.md) verfügbar.

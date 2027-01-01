@@ -117,9 +117,19 @@ public class MainActivity extends Activity {
         v.setPadding(inset,inset,inset,inset);
     }
     void updateCardFrames(boolean fullscreen){
-        if(framedFullscreen==fullscreen)return;framedFullscreen=fullscreen;
-        int gap=fullscreen?0:dp(4);root.setPadding(gap,gap,gap,gap);
-        for(RoundedVideoLayout video:views)if(video!=null)video.setRounded(!fullscreen);
+        if(chatBlock==null||panels[0]==null||panels[1]==null)return;
+        if(framedFullscreen==fullscreen&&(fullscreen||panels[0].getForeground() instanceof PanelFrame))return;
+        framedFullscreen=fullscreen;
+        // The root owns the outer margin, separators own the gaps between cards.
+        int gap=fullscreen?0:dp(4);
+        root.setPadding(gap,gap,gap,gap);
+        chatBlock.setPadding(0,0,0,0);
+        for(int ch=0;ch<panels.length;ch++){
+            views[ch].setRounded(false);
+            panels[ch].setBackgroundColor(Color.BLACK);
+            panels[ch].setForeground(fullscreen?null:
+                new PanelFrame(BG,BORDER,dp(10),Math.max(1,dp(1))));
+        }
     }
     View separator(){
         View v=new View(this);android.graphics.drawable.GradientDrawable shape=new android.graphics.drawable.GradientDrawable();
@@ -586,7 +596,7 @@ public class MainActivity extends Activity {
             float aspect=videoAspect(ch);
             VideoLayoutModel.Frame f=VideoLayoutModel.fitInset(panels[ch].getWidth(),panels[ch].getHeight(),aspect,fullscreenChannel>=0?0:dp(2));
             picture[ch].set(f.left,f.top,f.left+f.width,f.top+f.height);
-            // Frame and clip the VLC picture itself, including when the panel is letterboxed.
+            // Keep the picture and its overlays inside the independent panel frame.
             place(views[ch],Math.round(f.left),Math.round(f.top),Math.max(1,Math.round(f.width)),Math.max(1,Math.round(f.height)));
             float scale=VideoLayoutModel.scale(f.width,getResources().getDisplayMetrics().density);
             int pad=Math.max(dp(3),Math.round(dp(7)*scale)),h=Math.round(dp(27)*scale);

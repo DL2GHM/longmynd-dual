@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 
 // Keep the installed Beta 54 identity. Only increment betaNumber for updates.
-def betaNumber = 57
+def betaNumber = 58
 android {
     namespace 'de.dl2ghm.longmyndmobil'
     compileSdk 36
